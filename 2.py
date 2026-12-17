@@ -9,7 +9,23 @@ from difflib import SequenceMatcher
 
 DATA_FILE = "admin_system_data.json"
 DEFAULT_PREFIX = "-"
-TOKEN = os.getenv("TOKEN")
+def _load_token() -> str | None:
+    val = os.getenv("TOKEN")
+    if val and val.strip():
+        return val.strip().strip('"').strip("'")
+    for env_path in (".env", "/home/container/.env"):
+        if os.path.exists(env_path):
+            with open(env_path, "r", encoding="utf-8") as ef:
+                for line in ef:
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    k, v = line.split("=", 1)
+                    if k.strip() == "TOKEN":
+                        return v.strip().strip('"').strip("'")
+    return None
+
+TOKEN = _load_token()
 
 DEFAULT_PROMOTION_LEVELS = [
     {
