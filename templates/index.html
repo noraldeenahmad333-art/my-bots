@@ -35,10 +35,10 @@
     <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
     <strong>مركز تحكم البوتات (4 بوتات)</strong>
     <select id="botSelect" style="width:auto;margin:0 0 0 auto">
-      <option value="system">بوت السيستم</option>
-      <option value="protection">بوت الحماية</option>
-      <option value="tickets">بوت التكتات</option>
-      <option value="staff">Staff System</option>
+      <option value="admin_system">admin_system</option>
+      <option value="tickets">tickets</option>
+      <option value="broadcast">broadcast</option>
+      <option value="protection">protection</option>
     </select>
   </header>
 
@@ -108,7 +108,8 @@
     <section class="section" id="tab-api">
       <div class="card">
         <h3>إعداد رابط سيرفر Render</h3>
-        <input id="apiUrl" placeholder="https://your-service.onrender.com" />
+        <input id="apiUrl" placeholder="https://my-bots-ctkm.onrender.com" />
+        <input id="apiKey" type="password" placeholder="DASHBOARD_API_KEY (X-API-Key)" />
         <button class="btn" id="syncBtn">اختبار ومزامنة</button>
       </div>
     </section>
@@ -136,12 +137,13 @@
     backdrop.onclick = () => { drawer.classList.remove("open"); backdrop.classList.remove("show"); };
 
     const stateKey = () => "bot_dash_" + document.getElementById("botSelect").value;
-    let state = { apiUrl:"", autoReplies:{}, lineUrl:"", lineChannels:"", commands: structuredClone(DEFAULT_CMDS) };
+    let state = { apiUrl:"", apiKey:"", autoReplies:{}, lineUrl:"", lineChannels:"", commands: structuredClone(DEFAULT_CMDS) };
 
     function loadState(){
       const raw = localStorage.getItem(stateKey());
       state = raw ? { ...state, ...JSON.parse(raw) } : { apiUrl: state.apiUrl, autoReplies:{}, lineUrl:"", lineChannels:"", commands: structuredClone(DEFAULT_CMDS) };
       document.getElementById("apiUrl").value = state.apiUrl || "";
+      document.getElementById("apiKey").value = state.apiKey || "";
       document.getElementById("lineUrl").value = state.lineUrl || "";
       document.getElementById("lineChannels").value = state.lineChannels || "";
       renderAutoReplies();
@@ -193,7 +195,7 @@
     async function pushConfig(){
       if(!state.apiUrl) return;
       await fetch(state.apiUrl.replace(/\/$/,"") + "/api/config", {
-        method:"POST", headers:{"Content-Type":"application/json"},
+        method:"POST", headers:{"Content-Type":"application/json","X-API-Key":state.apiKey||""},
         body: JSON.stringify({
           bot: document.getElementById("botSelect").value,
           auto_replies: state.autoReplies,
@@ -219,7 +221,7 @@
     document.getElementById("sendEmbBtn").onclick = async () => {
       if(!state.apiUrl) return alert("أدخل رابط API أولاً");
       const res = await fetch(state.apiUrl.replace(/\/$/,"") + "/api/embed", {
-        method:"POST", headers:{"Content-Type":"application/json"},
+        method:"POST", headers:{"Content-Type":"application/json","X-API-Key":state.apiKey||""},
         body: JSON.stringify({
           bot: document.getElementById("botSelect").value,
           channel_id: document.getElementById("embChannel").value.trim(),
@@ -232,6 +234,7 @@
 
     async function syncStats(){
       state.apiUrl = document.getElementById("apiUrl").value.trim();
+      state.apiKey = document.getElementById("apiKey").value.trim();
       persist();
       if(!state.apiUrl) return;
       try{
