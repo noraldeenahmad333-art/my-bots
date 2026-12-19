@@ -21,7 +21,6 @@ def load_state() -> dict[str, Any]:
             "tickets": {"online": False, "meta": {}, "pending_commands": []},
             "broadcast": {"online": False, "meta": {}, "pending_commands": []},
             "admin_system": {"online": False, "meta": {}, "pending_commands": []},
-            "guard": {"online": False, "meta": {}, "pending_commands": []},
         }
     }
 
