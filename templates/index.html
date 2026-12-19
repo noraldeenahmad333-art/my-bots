@@ -1,68 +1,255 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة تحكم البوتات</title>
   <style>
-    body { font-family: sans-serif; background: #111318; color: #eee; margin: 0; padding: 24px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-    .card { background: #1b1f27; border: 1px solid #2d3340; border-radius: 12px; padding: 16px; }
-    .ok { color: #38d399; font-weight: bold; }
-    .off { color: #ff6b6b; font-weight: bold; }
-    button { background: #e11d48; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    input, select { width: 100%; padding: 8px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #384152; background: #111318; color: #fff; }
+    :root { --bg:#0f172a; --card:#1e293b; --accent:#5865f2; --text:#f8fafc; --muted:#94a3b8; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+    header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:#111827;border-bottom:1px solid #334155;position:sticky;top:0;z-index:20}
+    .menu-btn{background:var(--card);color:var(--text);border:1px solid #334155;border-radius:8px;padding:8px 12px;font-size:18px;cursor:pointer}
+    .drawer{position:fixed;top:0;right:-270px;width:270px;height:100%;background:#111827;border-left:1px solid #334155;padding:18px;transition:.25s;z-index:40;display:flex;flex-direction:column;gap:8px}
+    .drawer.open{right:0}
+    .drawer button{background:none;border:none;color:var(--text);text-align:right;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}
+    .drawer button:hover,.drawer button.active{background:var(--accent)}
+    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:30}
+    .backdrop.show{display:block}
+    main{max-width:1050px;margin:20px auto;padding:0 16px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+    .card{background:var(--card);border:1px solid #334155;border-radius:12px;padding:16px}
+    .stat-val{font-size:26px;font-weight:700;margin-top:6px}
+    .muted{color:var(--muted);font-size:13px}
+    .section{display:none}
+    .section.active{display:block}
+    input,textarea,select{width:100%;background:#0f172a;color:var(--text);border:1px solid #334155;border-radius:8px;padding:10px;margin:6px 0 12px}
+    .btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid #334155;padding:10px;text-align:right;font-size:14px}
   </style>
 </head>
 <body>
-  <h2>لوحة تحكم البوتات العامة</h2>
-  <div id="status" class="grid"></div>
-  <div class="card" style="margin-top:20px;">
-    <h3>إرسال أمر للبوتات</h3>
-    <label>المفتاح (API Key)</label>
-    <input id="apiKey" type="password" placeholder="DASHBOARD_API_KEY" />
-    <label>البوت</label>
-    <select id="botName">
-      <option value="tickets">بوت التذاكر</option>
-      <option value="broadcast">بوت البرودكاست</option>
-      <option value="admin_system">بوت السيستيم</option>
+  <header>
+    <button class="menu-btn" id="menuBtn" aria-label="القائمة">☰</button>
+    <strong>مركز تحكم البوتات (4 بوتات)</strong>
+    <select id="botSelect" style="width:auto;margin:0 0 0 auto">
+      <option value="system">بوت السيستم</option>
+      <option value="protection">بوت الحماية</option>
+      <option value="tickets">بوت التكتات</option>
+      <option value="staff">Staff System</option>
     </select>
-    <label>الأمر</label>
-    <input id="cmd" placeholder="مثال: sync_muted أو reload_data" />
-    <button onclick="sendCmd()">إرسال</button>
-    <p id="msg"></p>
-  </div>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+  <nav class="drawer" id="drawer">
+    <button class="active" data-tab="overview">الرئيسية والإحصائيات</button>
+    <button data-tab="autoreply">الرد التلقائي</button>
+    <button data-tab="aliases">اختصارات الأوامر</button>
+    <button data-tab="autoline">الخط التلقائي</button>
+    <button data-tab="embed">إرسال إيمبيد</button>
+    <button data-tab="api">ربط السيرفر (API)</button>
+  </nav>
+
+  <main>
+    <section class="section active" id="tab-overview">
+      <div class="grid">
+        <div class="card"><div class="muted">الأعضاء</div><div class="stat-val" id="sMembers">0</div></div>
+        <div class="card"><div class="muted">الأونلاين</div><div class="stat-val" id="sOnline">0</div></div>
+        <div class="card"><div class="muted">الرومات</div><div class="stat-val" id="sChannels">0</div></div>
+        <div class="card"><div class="muted">الرتب</div><div class="stat-val" id="sRoles">0</div></div>
+      </div>
+      <div class="card">
+        <div class="muted">حالة الربط</div>
+        <div id="connStatus">بانتظار المزامنة...</div>
+      </div>
+    </section>
+
+    <section class="section" id="tab-autoreply">
+      <div class="card">
+        <h3>إضافة رد تلقائي</h3>
+        <input id="arTrigger" placeholder="الكلمة أو الجملة (مثال: السلام عليكم)" />
+        <input id="arResponse" placeholder="الرد" />
+        <button class="btn" id="addArBtn">إضافة وحفظ</button>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <table><thead><tr><th>الكلمة</th><th>الرد</th><th>حذف</th></tr></thead><tbody id="arTable"></tbody></table>
+      </div>
+    </section>
+
+    <section class="section" id="tab-aliases">
+      <div class="card">
+        <h3>اختصارات الأوامر (بدون برفكس / Hybrid)</h3>
+        <div id="cmdList"></div>
+        <button class="btn" id="saveCmdsBtn">حفظ ومزامنة مع البوت</button>
+      </div>
+    </section>
+
+    <section class="section" id="tab-autoline">
+      <div class="card">
+        <h3>إعدادات الخط التلقائي</h3>
+        <input id="lineUrl" placeholder="رابط الصورة أو البنر (مثال 620x240)" />
+        <input id="lineChannels" placeholder="IDs الرومات مفصولة بفاصلة" />
+        <button class="btn" id="saveLineBtn">حفظ</button>
+      </div>
+    </section>
+
+    <section class="section" id="tab-embed">
+      <div class="card">
+        <h3>إرسال إيمبيد مباشر</h3>
+        <input id="embChannel" placeholder="ID الروم" />
+        <input id="embTitle" placeholder="العنوان" />
+        <textarea id="embDesc" rows="4" placeholder="المحتوى"></textarea>
+        <button class="btn" id="sendEmbBtn">إرسال</button>
+      </div>
+    </section>
+
+    <section class="section" id="tab-api">
+      <div class="card">
+        <h3>إعداد رابط سيرفر Render</h3>
+        <input id="apiUrl" placeholder="https://your-service.onrender.com" />
+        <button class="btn" id="syncBtn">اختبار ومزامنة</button>
+      </div>
+    </section>
+  </main>
+
   <script>
-    async function loadStatus() {
-      const res = await fetch('/api/state');
-      const data = await res.json();
-      const box = document.getElementById('status');
-      box.innerHTML = '';
-      for (const [name, info] of Object.entries(data.bots || {})) {
-        const div = document.createElement('div');
-        div.className = 'card';
-        div.innerHTML = `<h3>${name}</h3>
-          <p>الحالة: <span class="${info.online ? 'ok' : 'off'}">${info.online ? 'متصل' : 'غير متصل'}</span></p>
-          <p>الأوامر المعلقة: ${(info.pending_commands || []).length}</p>
-          <pre style="font-size:12px;overflow:auto;">${JSON.stringify(info.meta || {}, null, 2)}</pre>`;
-        box.appendChild(div);
-      }
+    const DEFAULT_CMDS = {
+      timeout:{aliases:["تايم","ت"],enabled:true}, ban:{aliases:["باند","ب"],enabled:true},
+      unban:{aliases:["فك_باند","فب"],enabled:true}, untimeout:{aliases:["فك_تايم","فت"],enabled:true},
+      clear:{aliases:["مسح"],enabled:true}, lock:{aliases:["قفل"],enabled:true},
+      unlock:{aliases:["فتح"],enabled:true}, hide:{aliases:["اخفاء"],enabled:true},
+      show:{aliases:["اظهار"],enabled:true}, warn:{aliases:["تحذير","تح"],enabled:true},
+      giveaway:{aliases:["غيف_اوي","غيف"],enabled:true}, help:{aliases:["مساعدة"],enabled:true},
+      user:{aliases:["يوزر"],enabled:true}, avatar:{aliases:["افتار"],enabled:true},
+      banner:{aliases:["بنر"],enabled:true}, savatar:{aliases:["افتار_السيرفر"],enabled:true},
+      sbanner:{aliases:["بنر_السيرفر"],enabled:true}, mute:{aliases:["ميوت","م"],enabled:true},
+      unmute:{aliases:["فك_ميوت","فم"],enabled:true}, server:{aliases:["سيرفر"],enabled:true},
+      role:{aliases:["رول"],enabled:true}, nick:{aliases:["لقب"],enabled:true},
+      roles:{aliases:["رتب"],enabled:true}, embed:{aliases:["ايمبيد"],enabled:true}
+    };
+
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    document.getElementById("menuBtn").onclick = () => { drawer.classList.toggle("open"); backdrop.classList.toggle("show"); };
+    backdrop.onclick = () => { drawer.classList.remove("open"); backdrop.classList.remove("show"); };
+
+    const stateKey = () => "bot_dash_" + document.getElementById("botSelect").value;
+    let state = { apiUrl:"", autoReplies:{}, lineUrl:"", lineChannels:"", commands: structuredClone(DEFAULT_CMDS) };
+
+    function loadState(){
+      const raw = localStorage.getItem(stateKey());
+      state = raw ? { ...state, ...JSON.parse(raw) } : { apiUrl: state.apiUrl, autoReplies:{}, lineUrl:"", lineChannels:"", commands: structuredClone(DEFAULT_CMDS) };
+      document.getElementById("apiUrl").value = state.apiUrl || "";
+      document.getElementById("lineUrl").value = state.lineUrl || "";
+      document.getElementById("lineChannels").value = state.lineChannels || "";
+      renderAutoReplies();
+      renderCmds();
     }
-    async function sendCmd() {
-      const key = document.getElementById('apiKey').value;
-      const res = await fetch('/api/command', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-api-key': key },
+    function persist(){ localStorage.setItem(stateKey(), JSON.stringify(state)); }
+
+    document.querySelectorAll(".drawer button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".drawer button").forEach(b=>b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        drawer.classList.remove("open"); backdrop.classList.remove("show");
+      };
+    });
+
+    function renderAutoReplies(){
+      const tb = document.getElementById("arTable");
+      tb.innerHTML = "";
+      Object.entries(state.autoReplies || {}).forEach(([k,v]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${k}</td><td>${v}</td><td><button class="btn" data-k="${k}">حذف</button></td>`;
+        tr.querySelector("button").onclick = () => { delete state.autoReplies[k]; persist(); renderAutoReplies(); };
+        tb.appendChild(tr);
+      });
+    }
+
+    document.getElementById("addArBtn").onclick = () => {
+      const k = document.getElementById("arTrigger").value.trim();
+      const v = document.getElementById("arResponse").value.trim();
+      if(!k || !v) return;
+      state.autoReplies[k] = v;
+      persist(); renderAutoReplies(); pushConfig();
+    };
+
+    function renderCmds(){
+      const box = document.getElementById("cmdList");
+      box.innerHTML = "";
+      Object.entries(state.commands).forEach(([cmd, info]) => {
+        const div = document.createElement("div");
+        div.className = "row";
+        div.innerHTML = `<label style="min-width:110px"><input type="checkbox" ${info.enabled?"checked":""} data-en="${cmd}"> ${cmd}</label>
+          <input data-al="${cmd}" value="${(info.aliases||[]).join(", ")}" style="flex:1;margin:4px 0">`;
+        box.appendChild(div);
+      });
+    }
+
+    async function pushConfig(){
+      if(!state.apiUrl) return;
+      await fetch(state.apiUrl.replace(/\/$/,"") + "/api/config", {
+        method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({
-          bot_name: document.getElementById('botName').value,
-          command: document.getElementById('cmd').value,
-          args: {}
+          bot: document.getElementById("botSelect").value,
+          auto_replies: state.autoReplies,
+          auto_line_url: state.lineUrl,
+          auto_line_channels: state.lineChannels.split(",").map(x=>Number(x.trim())).filter(Boolean),
+          commands: state.commands
+        })
+      }).catch(()=>{});
+    }
+
+    document.getElementById("saveCmdsBtn").onclick = () => {
+      document.querySelectorAll("[data-en]").forEach(cb => state.commands[cb.dataset.en].enabled = cb.checked);
+      document.querySelectorAll("[data-al]").forEach(inp => state.commands[inp.dataset.al].aliases = inp.value.split(",").map(s=>s.trim()).filter(Boolean));
+      persist(); pushConfig(); alert("تم الحفظ");
+    };
+
+    document.getElementById("saveLineBtn").onclick = () => {
+      state.lineUrl = document.getElementById("lineUrl").value.trim();
+      state.lineChannels = document.getElementById("lineChannels").value.trim();
+      persist(); pushConfig(); alert("تم الحفظ");
+    };
+
+    document.getElementById("sendEmbBtn").onclick = async () => {
+      if(!state.apiUrl) return alert("أدخل رابط API أولاً");
+      const res = await fetch(state.apiUrl.replace(/\/$/,"") + "/api/embed", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          bot: document.getElementById("botSelect").value,
+          channel_id: document.getElementById("embChannel").value.trim(),
+          title: document.getElementById("embTitle").value.trim(),
+          description: document.getElementById("embDesc").value.trim()
         })
       });
-      document.getElementById('msg').textContent = res.ok ? 'تم إرسال الأمر للطابور.' : 'فشل التحقق من المفتاح.';
-      loadStatus();
+      alert(res.ok ? "تم الإرسال" : "فشل الإرسال");
+    };
+
+    async function syncStats(){
+      state.apiUrl = document.getElementById("apiUrl").value.trim();
+      persist();
+      if(!state.apiUrl) return;
+      try{
+        const r = await fetch(state.apiUrl.replace(/\/$/,"") + "/api/stats?bot=" + document.getElementById("botSelect").value);
+        const d = await r.json();
+        document.getElementById("sMembers").textContent = d.members ?? 0;
+        document.getElementById("sOnline").textContent = d.online ?? 0;
+        document.getElementById("sChannels").textContent = d.channels ?? 0;
+        document.getElementById("sRoles").textContent = d.roles ?? 0;
+        document.getElementById("connStatus").textContent = "متصل: " + (d.bot_name || document.getElementById("botSelect").value);
+      }catch{
+        document.getElementById("connStatus").textContent = "تعذر الاتصال بالسيرفر (تحقق من CORS أو رابط Render).";
+      }
     }
-    loadStatus();
-    setInterval(loadStatus, 5000);
+
+    document.getElementById("syncBtn").onclick = syncStats;
+    document.getElementById("botSelect").onchange = () => { loadState(); syncStats(); };
+    loadState();
   </script>
 </body>
 </html>
