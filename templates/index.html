@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>لوحة تحكم البوتات</title>
+  <style>
+    body { font-family: sans-serif; background: #111318; color: #eee; margin: 0; padding: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: #1b1f27; border: 1px solid #2d3340; border-radius: 12px; padding: 16px; }
+    .ok { color: #38d399; font-weight: bold; }
+    .off { color: #ff6b6b; font-weight: bold; }
+    button { background: #e11d48; color: #fff; border: 0; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    input, select { width: 100%; padding: 8px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #384152; background: #111318; color: #fff; }
+  </style>
+</head>
+<body>
+  <h2>لوحة تحكم البوتات العامة</h2>
+  <div id="status" class="grid"></div>
+  <div class="card" style="margin-top:20px;">
+    <h3>إرسال أمر للبوتات</h3>
+    <label>المفتاح (API Key)</label>
+    <input id="apiKey" type="password" placeholder="DASHBOARD_API_KEY" />
+    <label>البوت</label>
+    <select id="botName">
+      <option value="tickets">بوت التذاكر</option>
+      <option value="broadcast">بوت البرودكاست</option>
+      <option value="admin_system">بوت السيستيم</option>
+      <option value="guard">بوت الحماية</option>
+    </select>
+    <label>الأمر</label>
+    <input id="cmd" placeholder="مثال: sync_muted أو reload_data" />
+    <button onclick="sendCmd()">إرسال</button>
+    <p id="msg"></p>
+  </div>
+  <script>
+    async function loadStatus() {
+      const res = await fetch('/api/state');
+      const data = await res.json();
+      const box = document.getElementById('status');
+      box.innerHTML = '';
+      for (const [name, info] of Object.entries(data.bots || {})) {
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `<h3>${name}</h3>
+          <p>الحالة: <span class="${info.online ? 'ok' : 'off'}">${info.online ? 'متصل' : 'غير متصل'}</span></p>
+          <p>الأوامر المعلقة: ${(info.pending_commands || []).length}</p>
+          <pre style="font-size:12px;overflow:auto;">${JSON.stringify(info.meta || {}, null, 2)}</pre>`;
+        box.appendChild(div);
+      }
+    }
+    async function sendCmd() {
+      const key = document.getElementById('apiKey').value;
+      const res = await fetch('/api/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key },
+        body: JSON.stringify({
+          bot_name: document.getElementById('botName').value,
+          command: document.getElementById('cmd').value,
+          args: {}
+        })
+      });
+      document.getElementById('msg').textContent = res.ok ? 'تم إرسال الأمر للطابور.' : 'فشل التحقق من المفتاح.';
+      loadStatus();
+    }
+    loadStatus();
+    setInterval(loadStatus, 5000);
+  </script>
+</body>
+</html>
