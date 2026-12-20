@@ -11,21 +11,27 @@
   <style>
     :root {
       --bg-deep: #071120;
-      --card: rgba(16, 33, 61, 0.82);
-      --border: rgba(148, 163, 184, 0.2);
+      --card: rgba(16, 33, 61, 0.78);
+      --border: rgba(186, 230, 253, 0.18);
+      --border-glow: rgba(56, 189, 248, 0.6);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
+      --ice: #38bdf8;
+      --frost: #bae6fd;
       --emerald: #10b981;
       --rose: #f43f5e;
-      --radius: 14px;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Cairo', system-ui, sans-serif;
-      background: #071120;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(226, 232, 240, 0.14), transparent 32%),
+        linear-gradient(155deg, #071120 0%, #0b1930 52%, #13284a 100%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
@@ -34,50 +40,74 @@
     .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; display: inline-block; }
     .app { display: flex; min-height: 100vh; }
 
+    /* Gear Transition FX */
+    .gear-fx {
+      position: fixed; inset: 0; pointer-events: none; z-index: 140;
+      display: grid; place-items: center; opacity: 0; transition: opacity 0.2s ease;
+    }
+    .gear-fx.active { opacity: 1; }
+    .gear-backdrop {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle, rgba(56,189,248,0.18) 0%, rgba(7,17,32,0.62) 100%);
+      backdrop-filter: blur(4px);
+    }
+    .gear-svg {
+      position: relative; width: 96px; height: 96px; color: var(--ice);
+      filter: drop-shadow(0 0 22px rgba(56,189,248,0.75));
+      transform: rotate(0deg) scale(0.75);
+      transition: transform 0.45s cubic-bezier(.22,1,.36,1);
+    }
+    .gear-fx.active .gear-svg { transform: rotate(210deg) scale(1.08); }
+
     /* Sidebar */
     .sidebar {
-      width: 260px;
-      background: #0a162b;
-      border-left: 1px solid var(--border);
-      padding: 18px 12px;
+      width: 266px; background: rgba(7, 17, 32, 0.94); backdrop-filter: blur(20px);
+      border-left: 1px solid var(--border); padding: 18px 12px;
       display: flex; flex-direction: column; gap: 14px;
       position: fixed; top: 0; right: 0; bottom: 0; z-index: 60;
-      transition: transform 0.2s ease;
+      transition: transform 0.25s ease;
     }
     .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; border-bottom: 1px solid var(--border); }
     .brand-logo {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: var(--accent); color: #071120; display: grid; place-items: center;
-      font-weight: 800; font-size: 15px;
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #e2e8f0, #38bdf8);
+      color: #071120; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+      box-shadow: 0 0 20px rgba(56,189,248,0.35);
     }
     .brand h1 { font-size: 14px; font-weight: 800; }
-    .brand span { font-size: 11px; color: var(--muted); }
+    .brand span { font-size: 11px; color: var(--frost); }
     .nav-label { font-size: 11px; color: var(--muted); padding: 0 8px; font-weight: 700; }
-    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
 
     .nav-btn {
       width: 100%; border: 1px solid transparent; background: transparent; color: var(--muted);
-      padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 13px;
-      font-weight: 700; cursor: pointer; text-align: right;
+      padding: 10px 12px; border-radius: 11px; display: flex; align-items: center; gap: 9px;
+      font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-align: right;
+      transition: 0.2s;
     }
-    .nav-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .nav-btn.active { background: rgba(56,189,248,0.16); border-color: var(--accent); color: #fff; }
+    .nav-btn:hover { background: rgba(186,230,253,0.08); color: #fff; }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(56,189,248,0.22), rgba(186,230,253,0.06));
+      border-color: var(--border-glow); color: #fff; box-shadow: 0 0 18px rgba(56,189,248,0.18);
+    }
+    .nav-gear { width: 16px; height: 16px; flex-shrink: 0; transition: transform 0.35s ease; }
+    .nav-btn.active .nav-gear { transform: rotate(90deg); color: var(--ice); }
 
     .sidebar-bots { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
     .sbot-btn {
       display: flex; align-items: center; justify-content: space-between;
       background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-      color: var(--text); padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: 12px;
+      color: var(--text); padding: 8px 10px; border-radius: 10px; cursor: pointer; font-size: 12px;
     }
-    .sbot-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.16); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.7); z-index: 50; }
+    .sbot-btn.active { border-color: var(--ice); background: rgba(56,189,248,0.16); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.72); z-index: 50; }
 
     /* Main */
-    .main { flex: 1; margin-right: 260px; padding: 16px 20px 110px; max-width: 100%; }
+    .main { flex: 1; margin-right: 266px; padding: 16px 20px 115px; max-width: 100%; }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card); border: 1px solid var(--border);
+      background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
       border-radius: var(--radius); padding: 11px 15px; margin-bottom: 16px; flex-wrap: wrap;
     }
     .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -95,16 +125,24 @@
     .btn {
       border: none; border-radius: 10px; padding: 8px 14px; font-family: inherit;
       font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex;
-      align-items: center; gap: 6px; color: #fff;
+      align-items: center; gap: 6px; color: #fff; transition: 0.2s;
     }
-    .btn-primary { background: var(--accent); color: #071120; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #071120; box-shadow: 0 0 16px rgba(56,189,248,0.28); }
     .btn-ghost { background: rgba(255,255,255,0.07); border: 1px solid var(--border); }
     .btn-danger { background: rgba(244,63,94,0.18); border: 1px solid rgba(244,63,94,0.35); color: #fda4af; }
 
     .section { display: none; }
-    .section.active { display: block; }
+    .section.active { display: block; animation: frostIn 0.32s cubic-bezier(.22,1,.36,1); }
+    @keyframes frostIn {
+      from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .card {
+      background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
     .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
     .section-head h2 { font-size: 15px; font-weight: 800; }
 
@@ -113,17 +151,17 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
     }
-    .bot-card.active { border-color: var(--accent); background: rgba(56,189,248,0.15); }
+    .bot-card.active { border-color: var(--ice); background: rgba(56,189,248,0.16); }
     .kpi { display: flex; align-items: center; justify-content: space-between; padding: 14px; margin-bottom: 0; }
     .kpi h3 { font-size: 24px; font-weight: 800; }
     .chart-wrap { position: relative; height: 240px; width: 100%; }
 
     .input, select {
-      background: #071120; border: 1px solid var(--border);
-      color: var(--text); border-radius: 9px; padding: 8px 10px;
+      background: rgba(7, 17, 32, 0.88); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 9px 12px;
       font-family: inherit; font-size: 12px; outline: none; width: 100%;
     }
-    .input:focus, select:focus { border-color: var(--accent); }
+    .input:focus, select:focus { border-color: var(--ice); box-shadow: 0 0 0 2px rgba(56,189,248,0.18); }
 
     .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -132,81 +170,83 @@
       background: rgba(255,255,255,0.04); color: var(--muted); font-family: inherit;
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .cat-pill.active { background: var(--accent); color: #071120; border-color: transparent; }
+    .cat-pill.active { background: var(--ice); color: #071120; border-color: transparent; }
 
-    /* Commands Grid */
-    .cmds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+    /* Compact Command Cards (Clean List) */
+    .cmds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; }
     .cmd-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; display: flex; flex-direction: column; gap: 9px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 15px; display: flex; flex-direction: column; gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .cmd-card.disabled { opacity: 0.65; }
+    .cmd-card:hover { transform: translateY(-2px); border-color: var(--border-glow); box-shadow: 0 8px 24px rgba(56,189,248,0.14); }
+    .cmd-card.disabled { opacity: 0.62; }
     .cmd-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .cmd-name { font-size: 14px; font-weight: 800; }
-    .cmd-cat { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.16); color: #bae6fd; display: inline-block; margin-top: 2px; }
-    .cmd-desc { font-size: 12px; color: var(--muted); }
-
+    .cmd-name { font-size: 15px; font-weight: 800; }
+    .cmd-cat { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.16); color: var(--frost); display: inline-block; margin-top: 3px; }
+    .cmd-desc { font-size: 12px; color: var(--muted); min-height: 34px; }
     .manage-btn {
-      width: 100%; padding: 8px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
-      color: #e2e8f0; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 9px 12px; border-radius: 11px;
+      border: 1px solid var(--border-glow); background: rgba(56,189,248,0.14);
+      color: #fff; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .manage-btn.open { border-color: var(--accent); background: rgba(56,189,248,0.14); }
+    .manage-btn:hover { background: rgba(56,189,248,0.26); }
 
-    .manage-panel { display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
-    .manage-panel.open { display: flex; }
-
+    /* Dedicated Command Page Elements */
+    .detail-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
     .block-box {
-      background: #071120; border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+      background: rgba(7, 17, 32, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
     }
-    .block-title { font-size: 11px; font-weight: 700; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .block-title { font-size: 12px; font-weight: 700; color: var(--frost); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .pick-btn {
-      padding: 3px 8px; border-radius: 7px; border: 1px solid var(--border);
-      background: rgba(56,189,248,0.14); color: #bae6fd; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer;
+      padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-glow);
+      background: rgba(56,189,248,0.16); color: #fff; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; min-height: 20px; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
     .tag {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #e0f2fe;
     }
     .tag.deny { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.35); color: #fecdd3; }
     .tag button { background: none; border: none; color: inherit; cursor: pointer; font-weight: 800; }
 
-    /* Side-by-side 2x2 grid for roles & channels */
-    .perms-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .msg-opts { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
-    .check-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #e2e8f0; }
+    .perms-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .msg-opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .check-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #e2e8f0; }
 
-    .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+    .switch { position: relative; display: inline-block; width: 42px; height: 23px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; inset: 0; background: rgba(148,163,184,0.3); border-radius: 999px; cursor: pointer; }
-    .slider::before { content: ""; position: absolute; width: 16px; height: 16px; right: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.18s; }
+    .slider::before { content: ""; position: absolute; width: 17px; height: 17px; right: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.18s; }
     .switch input:checked + .slider { background: var(--emerald); }
-    .switch input:checked + .slider::before { transform: translateX(-18px); }
+    .switch input:checked + .slider::before { transform: translateX(-19px); }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .rule-row { display: grid; grid-template-columns: 90px 1fr 1fr auto; gap: 8px; align-items: center; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-bottom: 8px; }
-    pre.code-box { background: #050c18; border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: #bae6fd; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; direction: ltr; text-align: left; }
+    pre.code-box { background: #050c18; border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--frost); font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; direction: ltr; text-align: left; }
 
-    /* Save bar before leaving any list/section */
     .save-bar {
-      position: fixed; left: 20px; right: 280px; bottom: 16px; z-index: 80;
-      background: #0d1f3a; border: 1px solid var(--accent); border-radius: 12px;
-      padding: 10px 16px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+      position: fixed; left: 20px; right: 286px; bottom: 16px; z-index: 80;
+      background: rgba(13, 31, 58, 0.96); backdrop-filter: blur(14px);
+      border: 1px solid var(--ice); border-radius: 12px; padding: 10px 16px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
     .save-bar.show { display: flex; }
 
     .bottom-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #0a162b; border-top: 1px solid var(--border); padding: 7px 6px 9px; z-index: 55; justify-content: space-around; }
     .bb-btn { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .bb-btn.active { color: var(--accent); }
+    .bb-btn.active { color: var(--ice); }
 
-    .toast { position: fixed; top: 18px; left: 20px; background: #0f2544; border: 1px solid var(--accent); color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 12px; font-weight: 700; display: none; z-index: 110; }
+    .toast { position: fixed; top: 18px; left: 20px; background: #0f2544; border: 1px solid var(--ice); color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 12px; font-weight: 700; display: none; z-index: 150; }
     .toast.show { display: block; }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.78); z-index: 95; place-items: center; padding: 16px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.78); z-index: 100; place-items: center; padding: 16px; }
     .modal-bg.open { display: grid; }
     .modal { width: 100%; max-width: 440px; background: #0e1e38; border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 85vh; overflow-y: auto; }
     .picker-list { display: flex; flex-direction: column; gap: 6px; }
@@ -222,11 +262,19 @@
       .save-bar { right: 12px; left: 12px; bottom: 62px; flex-wrap: wrap; }
       .menu-btn { display: grid; place-items: center; }
       .bottom-bar { display: flex; }
-      .grid-2, .rule-row { grid-template-columns: 1fr; }
+      .grid-2, .perms-2x2, .rule-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <div class="gear-fx" id="gearFx" aria-hidden="true">
+    <div class="gear-backdrop"></div>
+    <svg class="gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </div>
+
   <div class="overlay" id="overlay"></div>
 
   <div class="app">
@@ -235,17 +283,32 @@
         <div class="brand-logo">TC</div>
         <div>
           <h1>TAHRAN COMMUNITY</h1>
-          <span>لوحة البوتات</span>
+          <span>لوحة البوتات الثلجية</span>
         </div>
       </div>
 
       <div class="nav-label">القوائم</div>
       <nav class="nav-list">
-        <button class="nav-btn active" data-section="general">الرئيسية</button>
-        <button class="nav-btn" data-section="commands">الأوامر والاختصارات</button>
-        <button class="nav-btn" data-section="invites">الدعوات والنقاط</button>
-        <button class="nav-btn" data-section="warnings">التحذيرات والعقوبات</button>
-        <button class="nav-btn" data-section="api">إعدادات الربط</button>
+        <button class="nav-btn active" data-section="general">
+          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          الرئيسية
+        </button>
+        <button class="nav-btn" data-section="commands">
+          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          الأوامر والاختصارات
+        </button>
+        <button class="nav-btn" data-section="invites">
+          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          الدعوات والنقاط
+        </button>
+        <button class="nav-btn" data-section="warnings">
+          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          التحذيرات والعقوبات
+        </button>
+        <button class="nav-btn" data-section="api">
+          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          إعدادات الربط
+        </button>
       </nav>
 
       <div class="sidebar-bots">
@@ -285,6 +348,11 @@
         </div>
         <div class="cats" id="catsBar"></div>
         <div class="cmds-grid" id="cmdsGrid"></div>
+      </section>
+
+      <!-- Dedicated Command Page -->
+      <section class="section" id="sec-cmd-detail">
+        <div class="card" id="cmdDetailCard"></div>
       </section>
 
       <section class="section" id="sec-invites">
@@ -348,7 +416,7 @@
     <button class="bb-btn" data-section="api">الربط</button>
   </nav>
 
-  <!-- Picker Modal (Roles / Channels) -->
+  <!-- Picker Modal -->
   <div class="modal-bg" id="pickerModal">
     <div class="modal">
       <h3 id="pickerTitle">اختيار من السيرفر</h3>
@@ -472,7 +540,7 @@
 
     let selectedBotKey = "admin_system";
     let activeCat = "الكل";
-    let openManageIds = new Set();
+    let currentCmdId = null;
     let commands = JSON.parse(localStorage.getItem("tc_commands_v2") || "null") || BASE_CMDS;
     let warnRules = JSON.parse(localStorage.getItem("tc_warn_rules") || "null") || {
       enabled: true,
@@ -481,7 +549,7 @@
     let dirty = false;
     let pendingSection = null;
     let pickerCtx = null;
-    let activeArCmdId = null;
+    let pickerSelected = new Set();
     let chart = null;
 
     const toast = (m) => {
@@ -489,6 +557,13 @@
       t.textContent = m; t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 2200);
     };
+
+    const gearFx = document.getElementById("gearFx");
+    function playGear(cb) {
+      gearFx.classList.add("active");
+      setTimeout(() => { if (cb) cb(); }, 150);
+      setTimeout(() => gearFx.classList.remove("active"), 450);
+    }
 
     const setDirty = (v = true) => {
       dirty = v;
@@ -503,23 +578,25 @@
       setDirty(false);
     };
 
-    const TITLES = { general:"الرئيسية", commands:"الأوامر والاختصارات", invites:"الدعوات والنقاط", warnings:"التحذيرات والعقوبات", api:"إعدادات الربط" };
+    const TITLES = { general:"الرئيسية", commands:"الأوامر والاختصارات", "cmd-detail":"إدارة الأمر", invites:"الدعوات والنقاط", warnings:"التحذيرات والعقوبات", api:"إعدادات الربط" };
     function applySection(sec) {
-      document.querySelectorAll(".nav-btn, .bb-btn").forEach(b => b.classList.toggle("active", b.dataset.section === sec));
+      const navKey = sec === "cmd-detail" ? "commands" : sec;
+      document.querySelectorAll(".nav-btn, .bb-btn").forEach(b => b.classList.toggle("active", b.dataset.section === navKey));
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.getElementById("sec-" + sec).classList.add("active");
-      document.getElementById("pageTitle").textContent = TITLES[sec];
+      document.getElementById("pageTitle").textContent = TITLES[sec] || "الرئيسية";
       document.getElementById("sidebar").classList.remove("open");
       document.getElementById("overlay").classList.remove("open");
     }
     function switchSection(sec) {
-      if (dirty && sec !== document.querySelector(".section.active")?.id.replace("sec-", "")) {
+      const curSec = document.querySelector(".section.active")?.id.replace("sec-", "");
+      if (dirty && sec !== curSec) {
         pendingSection = sec;
         document.getElementById("saveBar").classList.add("show");
         toast("احفظ التعديلات قبل الخروج أو اضغط تجاهل");
         return;
       }
-      applySection(sec);
+      playGear(() => applySection(sec));
     }
     document.querySelectorAll(".nav-btn, .bb-btn").forEach(b => b.onclick = () => switchSection(b.dataset.section));
     document.getElementById("menuBtn").onclick = () => { document.getElementById("sidebar").classList.add("open"); document.getElementById("overlay").classList.add("open"); };
@@ -528,13 +605,14 @@
     document.getElementById("saveBarBtn").onclick = async () => {
       saveLocalAll();
       await syncConfig();
-      if (pendingSection) { const s = pendingSection; pendingSection = null; applySection(s); }
+      if (pendingSection) { const s = pendingSection; pendingSection = null; playGear(() => applySection(s)); }
     };
     document.getElementById("discardChangesBtn").onclick = () => {
       commands = JSON.parse(localStorage.getItem("tc_commands_v2") || "null") || BASE_CMDS;
       setDirty(false);
       renderCommands();
-      if (pendingSection) { const s = pendingSection; pendingSection = null; applySection(s); }
+      if (currentCmdId) renderCommandDetail(currentCmdId);
+      if (pendingSection) { const s = pendingSection; pendingSection = null; playGear(() => applySection(s)); }
     };
 
     function renderBots() {
@@ -591,20 +669,18 @@
       return found ? found.name : id;
     };
 
-    const renderTags = (items, cmdId, field, deny = false, type = null) =>
+    const renderTags = (items, field, deny = false, type = null) =>
       items.length
-        ? items.map((v, idx) => `<span class="tag ${deny?"deny":""}"><span>${type ? labelOf(type, v) : v}</span><button type="button" data-rm="${cmdId}|${field}|${idx}">×</button></span>`).join("")
+        ? items.map((v, idx) => `<span class="tag ${deny?"deny":""}"><span>${type ? labelOf(type, v) : v}</span><button type="button" data-rm="${field}|${idx}">×</button></span>`).join("")
         : `<span style="font-size:11px;color:var(--muted);">فارغ (الكل مسموح)</span>`;
 
     function renderCommands() {
       const q = document.getElementById("cmdSearch").value.trim().toLowerCase();
       const grid = document.getElementById("cmdsGrid"); grid.innerHTML = "";
-
       commands
         .filter(c => (activeCat === "الكل" || c.cat === activeCat) &&
           (c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.aliases.some(a => a.toLowerCase().includes(q))))
         .forEach(cmd => {
-          const isOpen = openManageIds.has(cmd.id);
           const card = document.createElement("div");
           card.className = "cmd-card" + (cmd.enabled ? "" : " disabled");
           card.innerHTML = `
@@ -613,117 +689,130 @@
               <label class="switch"><input type="checkbox" ${cmd.enabled?"checked":""} data-en="${cmd.id}" /><span class="slider"></span></label>
             </div>
             <p class="cmd-desc">${cmd.desc}</p>
-            <button type="button" class="manage-btn ${isOpen?"open":""}" data-toggle-manage="${cmd.id}">
-              ${isOpen ? "▲ إغلاق الإدارة" : "إدارة"}
-            </button>
-
-            <div class="manage-panel ${isOpen?"open":""}">
-              ${cmd.id === "autoreply" ? `
-                <div class="block-box">
-                  <div class="block-title">
-                    <span>الردود التلقائية (${(cmd.auto_replies_data || []).length})</span>
-                    <button type="button" class="pick-btn" data-open-ar="${cmd.id}">+ إضافة رد تلقائي</button>
-                  </div>
-                  <div class="tag-list">
-                    ${(cmd.auto_replies_data || []).length
-                      ? cmd.auto_replies_data.map((r, i) => `<span class="tag"><span>${r.trigger} ← ${r.reply} (${r.mode === "reply" ? "ريبلاي" : "رسالة"})</span><button type="button" data-rm-ar="${cmd.id}|${i}">×</button></span>`).join("")
-                      : `<span style="font-size:11px;color:var(--muted);">لا توجد ردود</span>`
-                    }
-                  </div>
-                </div>
-              ` : ""}
-
-              <div class="block-box">
-                <div class="block-title"><span>الاختصارات (Enter)</span></div>
-                <div class="tag-list">${renderTags(cmd.aliases, cmd.id, "aliases", false)}</div>
-                <input class="input mono" placeholder="اكتب اختصار ثم Enter..." data-add="${cmd.id}|aliases" />
-              </div>
-
-              <div class="perms-2x2">
-                <div class="block-box">
-                  <div class="block-title"><span>رتب مسموحة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|allowed_roles|roles">اختيار</button></div>
-                  <div class="tag-list">${renderTags(cmd.allowed_roles, cmd.id, "allowed_roles", false, "roles")}</div>
-                </div>
-                <div class="block-box">
-                  <div class="block-title"><span>رتب ممنوعة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|denied_roles|roles">اختيار</button></div>
-                  <div class="tag-list">${renderTags(cmd.denied_roles, cmd.id, "denied_roles", true, "roles")}</div>
-                </div>
-                <div class="block-box">
-                  <div class="block-title"><span>رومات مسموحة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|allowed_channels|channels">اختيار</button></div>
-                  <div class="tag-list">${renderTags(cmd.allowed_channels, cmd.id, "allowed_channels", false, "channels")}</div>
-                </div>
-                <div class="block-box">
-                  <div class="block-title"><span>رومات ممنوعة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|denied_channels|channels">اختيار</button></div>
-                  <div class="tag-list">${renderTags(cmd.denied_channels, cmd.id, "denied_channels", true, "channels")}</div>
-                </div>
-              </div>
-
-              <div class="msg-opts">
-                <label class="check-row"><span>حذف رسالة العضو</span><label class="switch"><input type="checkbox" ${cmd.delete_user_msg?"checked":""} data-chk="${cmd.id}|delete_user_msg" /><span class="slider"></span></label></label>
-                <label class="check-row"><span>حذف رسالة العضو والبوت</span><label class="switch"><input type="checkbox" ${cmd.delete_both_msgs?"checked":""} data-chk="${cmd.id}|delete_both_msgs" /><span class="slider"></span></label></label>
-              </div>
-            </div>
+            <button type="button" class="manage-btn" data-open-detail="${cmd.id}">⚙️ إدارة</button>
           `;
           grid.appendChild(card);
         });
-
-      grid.querySelectorAll("[data-toggle-manage]").forEach(btn => btn.onclick = () => {
-        const id = btn.dataset.toggleManage;
-        openManageIds.has(id) ? openManageIds.delete(id) : openManageIds.add(id);
-        renderCommands();
-      });
 
       grid.querySelectorAll("[data-en]").forEach(el => el.onchange = () => {
         commands.find(x => x.id === el.dataset.en).enabled = el.checked;
         setDirty(true); renderCommands();
       });
 
-      grid.querySelectorAll("[data-chk]").forEach(el => el.onchange = () => {
-        const [id, field] = el.dataset.chk.split("|");
-        const c = commands.find(x => x.id === id);
-        c[field] = el.checked;
-        if (field === "delete_both_msgs" && el.checked) c.delete_user_msg = true;
-        setDirty(true); renderCommands();
-      });
-
-      grid.querySelectorAll("[data-add]").forEach(inp => inp.onkeydown = (e) => {
-        if (e.key !== "Enter") return;
-        e.preventDefault();
-        const val = inp.value.trim();
-        if (!val) return;
-        const [id, field] = inp.dataset.add.split("|");
-        const c = commands.find(x => x.id === id);
-        if (!c[field].includes(val)) c[field].push(val);
-        inp.value = "";
-        setDirty(true); renderCommands();
-      });
-
-      grid.querySelectorAll("[data-rm]").forEach(btn => btn.onclick = () => {
-        const [id, field, idx] = btn.dataset.rm.split("|");
-        commands.find(x => x.id === id)[field].splice(Number(idx), 1);
-        setDirty(true); renderCommands();
-      });
-
-      grid.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = () => {
-        const [cmdId, field, type] = btn.dataset.pick.split("|");
-        openPicker(cmdId, field, type);
-      });
-
-      grid.querySelectorAll("[data-open-ar]").forEach(btn => btn.onclick = () => {
-        activeArCmdId = btn.dataset.openAr;
-        document.getElementById("arModal").classList.add("open");
-      });
-
-      grid.querySelectorAll("[data-rm-ar]").forEach(btn => btn.onclick = () => {
-        const [id, idx] = btn.dataset.rmAr.split("|");
-        commands.find(x => x.id === id).auto_replies_data.splice(Number(idx), 1);
-        setDirty(true); renderCommands();
+      grid.querySelectorAll("[data-open-detail]").forEach(btn => btn.onclick = () => {
+        currentCmdId = btn.dataset.openDetail;
+        renderCommandDetail(currentCmdId);
+        playGear(() => applySection("cmd-detail"));
       });
     }
+
+    function renderCommandDetail(cmdId) {
+      const cmd = commands.find(x => x.id === cmdId);
+      if (!cmd) return;
+      const box = document.getElementById("cmdDetailCard");
+      box.innerHTML = `
+        <div class="detail-head">
+          <div>
+            <button type="button" class="btn btn-ghost" id="backToCmdsBtn">→ رجوع للأوامر</button>
+            <h2 style="margin-top:8px;font-size:20px;">${cmd.name} <span class="cmd-cat">${cmd.cat}</span></h2>
+            <p style="font-size:12px;color:var(--muted);">${cmd.desc}</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:12px;color:var(--frost);">تفعيل الأمر</span>
+            <label class="switch"><input type="checkbox" id="detailEnabled" ${cmd.enabled?"checked":""} /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        ${cmd.id === "autoreply" ? `
+          <div class="block-box" style="margin-bottom:10px;">
+            <div class="block-title">
+              <span>الردود التلقائية (${(cmd.auto_replies_data || []).length})</span>
+              <button type="button" class="pick-btn" id="openArBtn">+ إضافة رد تلقائي</button>
+            </div>
+            <div class="tag-list">
+              ${(cmd.auto_replies_data || []).length
+                ? cmd.auto_replies_data.map((r, i) => `<span class="tag"><span>${r.trigger} ← ${r.reply} (${r.mode === "reply" ? "ريبلاي" : "رسالة"})</span><button type="button" data-rm-ar="${i}">×</button></span>`).join("")
+                : `<span style="font-size:11px;color:var(--muted);">لا توجد ردود</span>`
+              }
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="block-box">
+          <div class="block-title"><span>الاختصارات (اكتب واضغط Enter)</span></div>
+          <div class="tag-list">${renderTags(cmd.aliases, "aliases", false)}</div>
+          <input class="input mono" id="detailAliasInput" placeholder="اختصار جديد ثم Enter..." />
+        </div>
+
+        <div class="perms-2x2">
+          <div class="block-box">
+            <div class="block-title"><span>رتب مسموحة</span><button type="button" class="pick-btn" data-pick="allowed_roles|roles">اختيار من السيرفر</button></div>
+            <div class="tag-list">${renderTags(cmd.allowed_roles, "allowed_roles", false, "roles")}</div>
+          </div>
+          <div class="block-box">
+            <div class="block-title"><span>رتب ممنوعة</span><button type="button" class="pick-btn" data-pick="denied_roles|roles">اختيار من السيرفر</button></div>
+            <div class="tag-list">${renderTags(cmd.denied_roles, "denied_roles", true, "roles")}</div>
+          </div>
+          <div class="block-box">
+            <div class="block-title"><span>رومات مسموحة</span><button type="button" class="pick-btn" data-pick="allowed_channels|channels">اختيار من السيرفر</button></div>
+            <div class="tag-list">${renderTags(cmd.allowed_channels, "allowed_channels", false, "channels")}</div>
+          </div>
+          <div class="block-box">
+            <div class="block-title"><span>رومات ممنوعة</span><button type="button" class="pick-btn" data-pick="denied_channels|channels">اختيار من السيرفر</button></div>
+            <div class="tag-list">${renderTags(cmd.denied_channels, "denied_channels", true, "channels")}</div>
+          </div>
+        </div>
+
+        <div class="block-box msg-opts">
+          <label class="check-row"><span>حذف رسالة العضو بعد التنفيذ</span><label class="switch"><input type="checkbox" id="chkDelUser" ${cmd.delete_user_msg?"checked":""} /><span class="slider"></span></label></label>
+          <label class="check-row"><span>حذف رسالة العضو ورسالة البوت معاً</span><label class="switch"><input type="checkbox" id="chkDelBoth" ${cmd.delete_both_msgs?"checked":""} /><span class="slider"></span></label></label>
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="saveDetailBtn">حفظ ومزامنة الأمر</button>
+        </div>
+      `;
+
+      document.getElementById("backToCmdsBtn").onclick = () => switchSection("commands");
+      document.getElementById("detailEnabled").onchange = (e) => { cmd.enabled = e.target.checked; setDirty(true); renderCommands(); };
+      document.getElementById("chkDelUser").onchange = (e) => { cmd.delete_user_msg = e.target.checked; setDirty(true); };
+      document.getElementById("chkDelBoth").onchange = (e) => {
+        cmd.delete_both_msgs = e.target.checked;
+        if (e.target.checked) cmd.delete_user_msg = true;
+        setDirty(true); renderCommandDetail(cmdId);
+      };
+      document.getElementById("detailAliasInput").onkeydown = (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const v = e.target.value.trim();
+        if (v && !cmd.aliases.includes(v)) cmd.aliases.push(v);
+        setDirty(true); renderCommandDetail(cmdId);
+      };
+      box.querySelectorAll("[data-rm]").forEach(btn => btn.onclick = () => {
+        const [field, idx] = btn.dataset.rm.split("|");
+        cmd[field].splice(Number(idx), 1);
+        setDirty(true); renderCommandDetail(cmdId);
+      });
+      box.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = () => {
+        const [field, type] = btn.dataset.pick.split("|");
+        openPicker(cmdId, field, type);
+      });
+      const openAr = document.getElementById("openArBtn");
+      if (openAr) openAr.onclick = () => document.getElementById("arModal").classList.add("open");
+      box.querySelectorAll("[data-rm-ar]").forEach(btn => btn.onclick = () => {
+        cmd.auto_replies_data.splice(Number(btn.dataset.rmAr), 1);
+        setDirty(true); renderCommandDetail(cmdId);
+      });
+      document.getElementById("saveDetailBtn").onclick = async () => {
+        saveLocalAll();
+        await syncConfig();
+        renderCommands();
+      };
+    }
+
     document.getElementById("cmdSearch").oninput = renderCommands;
 
     // Picker Modal
-    let pickerSelected = new Set();
     function openPicker(cmdId, field, type) {
       const cmd = commands.find(x => x.id === cmdId);
       pickerCtx = { cmdId, field, type };
@@ -737,15 +826,13 @@
     function renderPickerList() {
       const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
       const source = pickerCtx.type === "roles" ? guildRoles : guildChannels;
-      const list = document.getElementById("pickerList");
-      list.innerHTML = "";
+      const list = document.getElementById("pickerList"); list.innerHTML = "";
       source
         .filter(item => item.name.toLowerCase().includes(q) || String(item.id).includes(q))
         .forEach(item => {
-          const checked = pickerSelected.has(String(item.id));
           const row = document.createElement("label");
           row.className = "picker-item";
-          row.innerHTML = `<span>${item.name} <small class="mono" style="color:var(--muted);">(${item.id})</small></span><input type="checkbox" ${checked?"checked":""} />`;
+          row.innerHTML = `<span>${item.name} <small class="mono" style="color:var(--muted);">(${item.id})</small></span><input type="checkbox" ${pickerSelected.has(String(item.id))?"checked":""} />`;
           const cb = row.querySelector("input");
           cb.onchange = () => cb.checked ? pickerSelected.add(String(item.id)) : pickerSelected.delete(String(item.id));
           list.appendChild(row);
@@ -766,10 +853,10 @@
       const cmd = commands.find(x => x.id === pickerCtx.cmdId);
       cmd[pickerCtx.field] = Array.from(pickerSelected);
       document.getElementById("pickerModal").classList.remove("open");
-      setDirty(true); renderCommands();
+      setDirty(true); renderCommandDetail(pickerCtx.cmdId);
     };
 
-    // Add Command Modal
+    // Modals
     const cmdModal = document.getElementById("cmdModal");
     document.getElementById("openAddCmdBtn").onclick = () => cmdModal.classList.add("open");
     document.getElementById("closeModalBtn").onclick = () => cmdModal.classList.remove("open");
@@ -789,7 +876,6 @@
       setDirty(true); renderCommands();
     };
 
-    // Auto-Reply Modal
     const arModal = document.getElementById("arModal");
     document.getElementById("closeArModalBtn").onclick = () => arModal.classList.remove("open");
     document.getElementById("confirmAddArBtn").onclick = () => {
@@ -797,12 +883,12 @@
       const reply = document.getElementById("arReply").value.trim();
       const mode = document.getElementById("arMode").value;
       if (!trigger || !reply) return toast("اكتب الكلمة والرد");
-      const cmd = commands.find(c => c.id === activeArCmdId);
+      const cmd = commands.find(c => c.id === currentCmdId);
       cmd.auto_replies_data.push({ trigger, reply, mode });
       document.getElementById("arTrigger").value = "";
       document.getElementById("arReply").value = "";
       arModal.classList.remove("open");
-      setDirty(true); renderCommands();
+      setDirty(true); renderCommandDetail(currentCmdId);
     };
 
     // Invites & Warnings
