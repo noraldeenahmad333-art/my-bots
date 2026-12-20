@@ -11,27 +11,21 @@
   <style>
     :root {
       --bg-deep: #071120;
-      --card: rgba(16, 33, 61, 0.74);
-      --border: rgba(186, 230, 253, 0.16);
-      --border-glow: rgba(56, 189, 248, 0.55);
+      --card: rgba(16, 33, 61, 0.82);
+      --border: rgba(148, 163, 184, 0.2);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --ice: #38bdf8;
+      --accent: #38bdf8;
       --emerald: #10b981;
-      --amber: #f59e0b;
       --rose: #f43f5e;
-      --radius: 16px;
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Cairo', system-ui, sans-serif;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.2), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(226, 232, 240, 0.12), transparent 32%),
-        linear-gradient(155deg, #071120 0%, #0b1930 50%, #13284a 100%);
-      background-attachment: fixed;
+      background: #071120;
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
@@ -40,244 +34,199 @@
     .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; display: inline-block; }
     .app { display: flex; min-height: 100vh; }
 
-    /* Gear Transition Overlay */
-    .gear-transition {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 120;
-      display: grid;
-      place-items: center;
-      opacity: 0;
-      transition: opacity 0.22s ease;
-    }
-    .gear-transition.active { opacity: 1; }
-    .gear-backdrop {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle, rgba(56,189,248,0.16) 0%, rgba(7,17,32,0.55) 100%);
-      backdrop-filter: blur(3px);
-    }
-    .gear-svg {
-      position: relative;
-      width: 92px;
-      height: 92px;
-      color: var(--ice);
-      filter: drop-shadow(0 0 18px rgba(56,189,248,0.65));
-      transform: rotate(0deg) scale(0.8);
-      transition: transform 0.45s cubic-bezier(.22,1,.36,1);
-    }
-    .gear-transition.active .gear-svg {
-      transform: rotate(190deg) scale(1.05);
-    }
-
     /* Sidebar */
     .sidebar {
-      width: 272px;
-      background: rgba(7, 17, 32, 0.94);
-      backdrop-filter: blur(22px);
+      width: 260px;
+      background: #0a162b;
       border-left: 1px solid var(--border);
-      padding: 20px 14px;
-      display: flex; flex-direction: column; gap: 16px;
+      padding: 18px 12px;
+      display: flex; flex-direction: column; gap: 14px;
       position: fixed; top: 0; right: 0; bottom: 0; z-index: 60;
-      transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+      transition: transform 0.2s ease;
     }
-    .brand { display: flex; align-items: center; gap: 12px; padding: 6px 8px 16px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; border-bottom: 1px solid var(--border); }
     .brand-logo {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, #e2e8f0, #38bdf8);
-      color: #071120; display: grid; place-items: center;
-      font-weight: 800; font-size: 16px;
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent); color: #071120; display: grid; place-items: center;
+      font-weight: 800; font-size: 15px;
     }
-    .brand h1 { font-size: 15px; font-weight: 800; }
-    .brand span { font-size: 11px; color: var(--ice); font-weight: 600; }
-    .nav-label { font-size: 11px; color: var(--muted); padding: 0 10px; font-weight: 700; }
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .brand h1 { font-size: 14px; font-weight: 800; }
+    .brand span { font-size: 11px; color: var(--muted); }
+    .nav-label { font-size: 11px; color: var(--muted); padding: 0 8px; font-weight: 700; }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
 
     .nav-btn {
       width: 100%; border: 1px solid transparent; background: transparent; color: var(--muted);
-      padding: 11px 13px; border-radius: 12px; display: flex; align-items: center; gap: 10px;
-      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-      transition: 0.2s; text-align: right;
+      padding: 10px 12px; border-radius: 10px; font-family: inherit; font-size: 13px;
+      font-weight: 700; cursor: pointer; text-align: right;
     }
     .nav-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .nav-btn.active {
-      background: linear-gradient(90deg, rgba(56,189,248,0.22), rgba(226,232,240,0.08));
-      border-color: var(--border-glow); color: #fff;
-      box-shadow: 0 4px 18px rgba(56,189,248,0.2);
-    }
-    .nav-gear { width: 17px; height: 17px; flex-shrink: 0; transition: transform 0.35s ease; }
-    .nav-btn.active .nav-gear { transform: rotate(90deg); color: var(--ice); }
+    .nav-btn.active { background: rgba(56,189,248,0.16); border-color: var(--accent); color: #fff; }
 
-    .sidebar-bots { margin-top: auto; border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .sidebar-bots { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
     .sbot-btn {
       display: flex; align-items: center; justify-content: space-between;
       background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-      color: var(--text); padding: 9px 12px; border-radius: 10px; cursor: pointer;
-      font-family: inherit; font-size: 13px; transition: 0.2s;
+      color: var(--text); padding: 8px 10px; border-radius: 9px; cursor: pointer; font-size: 12px;
     }
-    .sbot-btn.active { border-color: var(--ice); background: rgba(56,189,248,0.18); }
-
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
-    .overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.7); backdrop-filter: blur(4px); z-index: 50; }
+    .sbot-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.7); z-index: 50; }
 
     /* Main */
-    .main { flex: 1; margin-right: 272px; padding: 18px 22px 96px; max-width: 100%; }
+    .main { flex: 1; margin-right: 260px; padding: 16px 20px 110px; max-width: 100%; }
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 12px 16px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 15px; margin-bottom: 16px; flex-wrap: wrap;
     }
     .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .menu-btn {
-      display: none; width: 40px; height: 40px; border-radius: 10px;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: #fff; font-size: 20px; cursor: pointer;
+      display: none; width: 38px; height: 38px; border-radius: 9px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: #fff; font-size: 18px; cursor: pointer;
     }
-    .page-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .page-title { font-size: 16px; font-weight: 800; }
     .active-pill {
-      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px;
       background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35);
       font-size: 12px; font-weight: 700; color: #a7f3d0;
     }
 
     .btn {
-      border: none; border-radius: 11px; padding: 9px 15px; font-family: inherit;
-      font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex;
-      align-items: center; gap: 7px; transition: 0.2s; color: #fff;
+      border: none; border-radius: 10px; padding: 8px 14px; font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 6px; color: #fff;
     }
-    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #071120; }
-    .btn-ghost { background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+    .btn-primary { background: var(--accent); color: #071120; }
+    .btn-ghost { background: rgba(255,255,255,0.07); border: 1px solid var(--border); }
     .btn-danger { background: rgba(244,63,94,0.18); border: 1px solid rgba(244,63,94,0.35); color: #fda4af; }
 
     .section { display: none; }
-    .section.active { display: block; animation: sectionReveal 0.34s cubic-bezier(.22,1,.36,1); }
-    @keyframes sectionReveal {
-      from { opacity: 0; transform: translateY(10px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    .section.active { display: block; }
 
-    .card {
-      background: var(--card); backdrop-filter: blur(18px); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
     .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
     .section-head h2 { font-size: 15px; font-weight: 800; }
 
-    .hero-banner {
-      border-radius: 20px; padding: 24px; margin-bottom: 16px;
-      background: linear-gradient(125deg, #0b1930 0%, #16325b 55%, #1e4273 100%);
-      border: 1px solid rgba(186, 230, 253, 0.28);
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
-    }
-    .hero-banner h2 { font-size: 23px; font-weight: 800; }
-    .hero-banner p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
-
-    .bots-grid, .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .bots-grid, .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     .bot-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
     }
-    .bot-card.active { border-color: var(--ice); background: rgba(56,189,248,0.18); }
-    .kpi { display: flex; align-items: center; justify-content: space-between; padding: 16px; margin-bottom: 0; }
-    .kpi h3 { font-size: 26px; font-weight: 800; }
-    .chart-wrap { position: relative; height: 260px; width: 100%; }
+    .bot-card.active { border-color: var(--accent); background: rgba(56,189,248,0.15); }
+    .kpi { display: flex; align-items: center; justify-content: space-between; padding: 14px; margin-bottom: 0; }
+    .kpi h3 { font-size: 24px; font-weight: 800; }
+    .chart-wrap { position: relative; height: 240px; width: 100%; }
 
     .input, select {
-      background: rgba(7, 17, 32, 0.85); border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 9px 12px;
-      font-family: inherit; font-size: 13px; outline: none; width: 100%;
+      background: #071120; border: 1px solid var(--border);
+      color: var(--text); border-radius: 9px; padding: 8px 10px;
+      font-family: inherit; font-size: 12px; outline: none; width: 100%;
     }
-    .input:focus, select:focus { border-color: var(--ice); }
+    .input:focus, select:focus { border-color: var(--accent); }
 
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .cats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .cat-pill {
-      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
       background: rgba(255,255,255,0.04); color: var(--muted); font-family: inherit;
       font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .cat-pill.active { background: var(--ice); color: #071120; border-color: transparent; }
+    .cat-pill.active { background: var(--accent); color: #071120; border-color: transparent; }
 
-    /* Commands Grid & Rich Cards */
-    .cmds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 14px; }
+    /* Commands Grid */
+    .cmds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
     .cmd-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 9px;
     }
-    .cmd-card.disabled { opacity: 0.6; }
-    .cmd-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .cmd-name { font-size: 15px; font-weight: 800; }
-    .cmd-cat { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.18); color: #bae6fd; display: inline-block; margin-top: 3px; }
+    .cmd-card.disabled { opacity: 0.65; }
+    .cmd-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cmd-name { font-size: 14px; font-weight: 800; }
+    .cmd-cat { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.16); color: #bae6fd; display: inline-block; margin-top: 2px; }
     .cmd-desc { font-size: 12px; color: var(--muted); }
 
-    .block-box {
-      background: rgba(7, 17, 32, 0.55);
-      border: 1px solid rgba(186, 230, 253, 0.12);
-      border-radius: 12px;
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+    .manage-btn {
+      width: 100%; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+      color: #e2e8f0; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .block-title { font-size: 11px; font-weight: 700; color: #bae6fd; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
+    .manage-btn.open { border-color: var(--accent); background: rgba(56,189,248,0.14); }
+
+    .manage-panel { display: none; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .manage-panel.open { display: flex; }
+
+    .block-box {
+      background: #071120; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .block-title { font-size: 11px; font-weight: 700; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pick-btn {
+      padding: 3px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: rgba(56,189,248,0.14); color: #bae6fd; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; min-height: 20px; }
     .tag {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.35); color: #e0f2fe;
     }
     .tag.deny { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.35); color: #fecdd3; }
-    .tag button { background: none; border: none; color: inherit; cursor: pointer; font-weight: 800; font-size: 12px; line-height: 1; }
+    .tag button { background: none; border: none; color: inherit; cursor: pointer; font-weight: 800; }
 
-    .perms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .msg-opts { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.06); }
+    /* Side-by-side 2x2 grid for roles & channels */
+    .perms-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .msg-opts { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
     .check-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #e2e8f0; }
 
-    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; inset: 0; background: rgba(148,163,184,0.28); border-radius: 999px; cursor: pointer; transition: 0.22s; }
-    .slider::before { content: ""; position: absolute; width: 18px; height: 18px; right: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.22s; }
+    .slider { position: absolute; inset: 0; background: rgba(148,163,184,0.3); border-radius: 999px; cursor: pointer; }
+    .slider::before { content: ""; position: absolute; width: 16px; height: 16px; right: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.18s; }
     .switch input:checked + .slider { background: var(--emerald); }
     .switch input:checked + .slider::before { transform: translateX(-18px); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .rule-row { display: grid; grid-template-columns: 100px 1fr 1fr auto; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-bottom: 8px; }
-    pre.code-box { background: #050c18; border: 1px solid var(--border); border-radius: 12px; padding: 14px; color: #bae6fd; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; direction: ltr; text-align: left; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .rule-row { display: grid; grid-template-columns: 90px 1fr 1fr auto; gap: 8px; align-items: center; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-bottom: 8px; }
+    pre.code-box { background: #050c18; border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: #bae6fd; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; direction: ltr; text-align: left; }
 
-    .bottom-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: rgba(7,17,32,0.95); backdrop-filter: blur(18px); border-top: 1px solid var(--border); padding: 8px 6px 10px; z-index: 55; justify-content: space-around; }
-    .bb-btn { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px; }
-    .bb-btn.active { color: var(--ice); }
+    /* Save bar before leaving any list/section */
+    .save-bar {
+      position: fixed; left: 20px; right: 280px; bottom: 16px; z-index: 80;
+      background: #0d1f3a; border: 1px solid var(--accent); border-radius: 12px;
+      padding: 10px 16px; display: none; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .save-bar.show { display: flex; }
 
-    .toast { position: fixed; bottom: 84px; left: 20px; background: #0f2544; border: 1px solid var(--ice); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; transform: translateY(100px); opacity: 0; transition: 0.25s; z-index: 100; }
-    .toast.show { transform: translateY(0); opacity: 1; }
+    .bottom-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #0a162b; border-top: 1px solid var(--border); padding: 7px 6px 9px; z-index: 55; justify-content: space-around; }
+    .bb-btn { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .bb-btn.active { color: var(--accent); }
 
-    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.75); backdrop-filter: blur(6px); z-index: 90; place-items: center; padding: 16px; }
+    .toast { position: fixed; top: 18px; left: 20px; background: #0f2544; border: 1px solid var(--accent); color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 12px; font-weight: 700; display: none; z-index: 110; }
+    .toast.show { display: block; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.78); z-index: 95; place-items: center; padding: 16px; }
     .modal-bg.open { display: grid; }
-    .modal { width: 100%; max-width: 420px; background: #0e1e38; border: 1px solid var(--border); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal { width: 100%; max-width: 440px; background: #0e1e38; border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 85vh; overflow-y: auto; }
+    .picker-list { display: flex; flex-direction: column; gap: 6px; }
+    .picker-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 9px; background: #071120; border: 1px solid var(--border); font-size: 12px; cursor: pointer; }
+    .picker-item input { width: 16px; height: 16px; accent-color: var(--emerald); }
 
     @media (max-width: 1024px) { .bots-grid, .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 820px) {
       .sidebar { transform: translateX(100%); }
       .sidebar.open { transform: translateX(0); }
       .overlay.open { display: block; }
-      .main { margin-right: 0; padding: 12px 12px 96px; }
+      .main { margin-right: 0; padding: 12px 12px 125px; }
+      .save-bar { right: 12px; left: 12px; bottom: 62px; flex-wrap: wrap; }
       .menu-btn { display: grid; place-items: center; }
       .bottom-bar { display: flex; }
-      .grid-2, .perms-grid, .rule-row { grid-template-columns: 1fr; }
+      .grid-2, .rule-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <!-- Gear Transition Effect -->
-  <div class="gear-transition" id="gearTransition" aria-hidden="true">
-    <div class="gear-backdrop"></div>
-    <svg class="gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"></circle>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-    </svg>
-  </div>
-
   <div class="overlay" id="overlay"></div>
 
   <div class="app">
@@ -286,36 +235,21 @@
         <div class="brand-logo">TC</div>
         <div>
           <h1>TAHRAN COMMUNITY</h1>
-          <span>لوحة البوتات الموحّدة</span>
+          <span>لوحة البوتات</span>
         </div>
       </div>
 
-      <div class="nav-label">الأقسام</div>
+      <div class="nav-label">القوائم</div>
       <nav class="nav-list">
-        <button class="nav-btn active" data-section="general">
-          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          الرئيسية
-        </button>
-        <button class="nav-btn" data-section="commands">
-          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          الأوامر والاختصارات
-        </button>
-        <button class="nav-btn" data-section="invites">
-          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          الدعوات والنقاط
-        </button>
-        <button class="nav-btn" data-section="warnings">
-          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          التحذيرات والعقوبات
-        </button>
-        <button class="nav-btn" data-section="api">
-          <svg class="nav-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          إعدادات الربط
-        </button>
+        <button class="nav-btn active" data-section="general">الرئيسية</button>
+        <button class="nav-btn" data-section="commands">الأوامر والاختصارات</button>
+        <button class="nav-btn" data-section="invites">الدعوات والنقاط</button>
+        <button class="nav-btn" data-section="warnings">التحذيرات والعقوبات</button>
+        <button class="nav-btn" data-section="api">إعدادات الربط</button>
       </nav>
 
       <div class="sidebar-bots">
-        <div class="nav-label">البوتات المتصلة (4)</div>
+        <div class="nav-label">البوتات (4)</div>
         <div id="sidebarBots"></div>
       </div>
     </aside>
@@ -328,21 +262,12 @@
           <div class="active-pill"><span class="dot"></span><span id="activeBotLabel" class="mono">admin_system</span></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-primary" id="syncConfigBtn">📤 مزامنة مع البوت</button>
-          <button class="btn btn-ghost" id="refreshBtn">🔄 تحديث</button>
+          <button class="btn btn-primary" id="syncConfigBtn">حفظ ومزامنة</button>
+          <button class="btn btn-ghost" id="refreshBtn">تحديث السيرفر</button>
         </div>
       </header>
 
-      <!-- GENERAL -->
       <section class="section active" id="sec-general">
-        <div class="hero-banner">
-          <div>
-            <h2>TAHRAN COMMUNITY ❄️</h2>
-            <p>تحكم كامل بكل أمر: اختصارات متعددة، رتب ورومات مسموحة/ممنوعة، حذف رسائل العضو والبوت، وإدارة الردود التلقائية.</p>
-          </div>
-          <button class="btn btn-primary" onclick="switchSection('commands')">⚡ إدارة الأوامر</button>
-        </div>
-
         <div class="bots-grid" id="botsGrid"></div>
         <div class="kpi-grid">
           <div class="card kpi"><div><p style="font-size:12px;color:var(--muted);">الأعضاء</p><h3 id="kpiMembers">234</h3></div><span>👥</span></div>
@@ -353,57 +278,53 @@
         <div class="card"><div class="chart-wrap"><canvas id="activityChart"></canvas></div></div>
       </section>
 
-      <!-- COMMANDS -->
       <section class="section" id="sec-commands">
         <div class="toolbar">
-          <input class="input" style="flex:1;min-width:210px;" id="cmdSearch" placeholder="ابحث عن أمر أو اختصار..." />
+          <input class="input" style="flex:1;min-width:200px;" id="cmdSearch" placeholder="ابحث عن أمر أو اختصار..." />
           <button class="btn btn-primary" id="openAddCmdBtn">+ إضافة أمر</button>
         </div>
         <div class="cats" id="catsBar"></div>
         <div class="cmds-grid" id="cmdsGrid"></div>
       </section>
 
-      <!-- INVITES -->
       <section class="section" id="sec-invites">
         <div class="card">
           <div class="section-head">
-            <h2>📨 إعدادات الدعوات والنقاط (Onyx Style)</h2>
+            <h2>إعدادات الدعوات والنقاط</h2>
             <label class="switch"><input type="checkbox" id="invEnabled" checked /><span class="slider"></span></label>
           </div>
           <div class="grid-2">
             <input class="input mono" id="invChannelId" placeholder="ID روم سجل الدعوات" />
             <input class="input mono" id="invMainCode" placeholder="كود الرابط الرئيسي (اختياري)" />
           </div>
-          <button class="btn btn-primary" style="margin-top:12px;" id="saveInvBtn">💾 حفظ إعدادات الدعوات</button>
+          <button class="btn btn-primary" style="margin-top:12px;" id="saveInvBtn">حفظ</button>
         </div>
       </section>
 
-      <!-- WARNINGS -->
       <section class="section" id="sec-warnings">
         <div class="card">
           <div class="section-head">
-            <h2>⚠️ التحذيرات والعقوبات التلقائية</h2>
+            <h2>التحذيرات والعقوبات</h2>
             <label class="switch"><input type="checkbox" id="warnMasterToggle" checked /><span class="slider"></span></label>
           </div>
           <div id="warnRulesList"></div>
-          <div style="display:flex;gap:10px;margin-top:10px;">
+          <div style="display:flex;gap:8px;margin-top:10px;">
             <button class="btn btn-ghost" id="addRuleBtn">+ إضافة قاعدة</button>
-            <button class="btn btn-primary" id="saveWarnBtn">💾 حفظ القواعد</button>
+            <button class="btn btn-primary" id="saveWarnBtn">حفظ</button>
           </div>
         </div>
         <div class="card"><pre class="code-box" id="warnJsonBox"></pre></div>
       </section>
 
-      <!-- API -->
       <section class="section" id="sec-api">
         <div class="card">
-          <div class="section-head"><h2>🔗 إعدادات الربط</h2></div>
+          <div class="section-head"><h2>إعدادات الربط</h2></div>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <input class="input mono" id="apiUrl" value="https://my-bots-ctkm.onrender.com" />
             <input class="input mono" id="apiKey" value="9d766660d3c2a09b3a238a3eb7701e4c42c652e7fbc66b3a" />
-            <div style="display:flex;gap:10px;">
-              <button class="btn btn-primary" id="saveApiBtn">💾 حفظ</button>
-              <button class="btn btn-ghost" id="testApiBtn">📡 اختبار الاتصال</button>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" id="saveApiBtn">حفظ</button>
+              <button class="btn btn-ghost" id="testApiBtn">اختبار الاتصال</button>
             </div>
           </div>
         </div>
@@ -411,13 +332,38 @@
     </main>
   </div>
 
+  <div class="save-bar" id="saveBar">
+    <span style="font-size:13px;font-weight:700;">يوجد تعديلات غير محفوظة — احفظ قبل الخروج</span>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-ghost" id="discardChangesBtn">تجاهل</button>
+      <button class="btn btn-primary" id="saveBarBtn">حفظ</button>
+    </div>
+  </div>
+
   <nav class="bottom-bar">
-    <button class="bb-btn active" data-section="general">📊 الرئيسية</button>
-    <button class="bb-btn" data-section="commands">⚡ الأوامر</button>
-    <button class="bb-btn" data-section="invites">📨 الدعوات</button>
-    <button class="bb-btn" data-section="warnings">⚠️ التحذيرات</button>
-    <button class="bb-btn" data-section="api">🔗 الربط</button>
+    <button class="bb-btn active" data-section="general">الرئيسية</button>
+    <button class="bb-btn" data-section="commands">الأوامر</button>
+    <button class="bb-btn" data-section="invites">الدعوات</button>
+    <button class="bb-btn" data-section="warnings">التحذيرات</button>
+    <button class="bb-btn" data-section="api">الربط</button>
   </nav>
+
+  <!-- Picker Modal (Roles / Channels) -->
+  <div class="modal-bg" id="pickerModal">
+    <div class="modal">
+      <h3 id="pickerTitle">اختيار من السيرفر</h3>
+      <input class="input" id="pickerSearch" placeholder="بحث بالاسم أو ID..." />
+      <div class="picker-list" id="pickerList"></div>
+      <div style="display:flex;gap:8px;">
+        <input class="input mono" id="pickerManualId" placeholder="إضافة ID يدوياً..." />
+        <button class="btn btn-ghost" id="pickerAddManualBtn">إضافة</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-ghost" id="closePickerBtn">إلغاء</button>
+        <button class="btn btn-primary" id="savePickerBtn">حفظ</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Add Command Modal -->
   <div class="modal-bg" id="cmdModal">
@@ -438,15 +384,15 @@
   <div class="modal-bg" id="arModal">
     <div class="modal">
       <h3>إضافة رد تلقائي</h3>
-      <input class="input" id="arTrigger" placeholder="الكلمة أو الجملة (مثال: سلام)" />
-      <input class="input" id="arReply" placeholder="نص الرد التلقائي" />
+      <input class="input" id="arTrigger" placeholder="الكلمة أو الجملة" />
+      <input class="input" id="arReply" placeholder="نص الرد" />
       <select id="arMode">
-        <option value="reply">ريبلاي على رسالة العضو (Reply)</option>
-        <option value="send">إرسال رسالة عادية في الروم (Send)</option>
+        <option value="reply">ريبلاي على رسالة العضو</option>
+        <option value="send">إرسال رسالة عادية</option>
       </select>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button class="btn btn-ghost" id="closeArModalBtn">إلغاء</button>
-        <button class="btn btn-primary" id="confirmAddArBtn">حفظ الرد</button>
+        <button class="btn btn-primary" id="confirmAddArBtn">حفظ</button>
       </div>
     </div>
   </div>
@@ -455,10 +401,10 @@
 
   <script>
     const BOTS = [
-      { key: "admin_system", code: "TS", name: "Tehran System", members: 234, online: 39, channels: 78, roles: 112 },
-      { key: "tickets",      code: "TK", name: "Tickets Bot",   members: 0,   online: 0,  channels: 12, roles: 8   },
-      { key: "broadcast",    code: "BC", name: "Broadcast Bot", members: 238, online: 39, channels: 78, roles: 112 },
-      { key: "staff",        code: "ST", name: "Staff Manager", members: 238, online: 0,  channels: 78, roles: 112 },
+      { key: "admin_system", members: 234, online: 39, channels: 78, roles: 112 },
+      { key: "tickets",      members: 0,   online: 0,  channels: 12, roles: 8   },
+      { key: "broadcast",    members: 238, online: 39, channels: 78, roles: 112 },
+      { key: "staff",        members: 238, online: 0,  channels: 78, roles: 112 },
     ];
     const CATS = ["الكل", "الإدارة والعقوبات", "الرومات", "الصوت والفويس", "الدعوات", "الرتب والتلقائي", "الترفيه والمعلومات", "البرودكاست"];
 
@@ -506,54 +452,90 @@
       id, name, desc, cat,
       enabled: true,
       aliases: [...aliases],
-      allowed_roles: [],
-      denied_roles: [],
-      allowed_channels: [],
-      denied_channels: [],
-      delete_user_msg: false,
-      delete_both_msgs: false,
-      auto_replies_data: [],
+      allowed_roles: [], denied_roles: [], allowed_channels: [], denied_channels: [],
+      delete_user_msg: false, delete_both_msgs: false, auto_replies_data: [],
     }));
+
+    let guildRoles = JSON.parse(localStorage.getItem("tc_guild_roles") || "null") || [
+      { id: "100000000000000001", name: "Owner" },
+      { id: "100000000000000002", name: "Admin" },
+      { id: "100000000000000003", name: "Moderator" },
+      { id: "100000000000000004", name: "VIP" },
+      { id: "100000000000000005", name: "Member" },
+    ];
+    let guildChannels = JSON.parse(localStorage.getItem("tc_guild_channels") || "null") || [
+      { id: "200000000000000001", name: "chat" },
+      { id: "200000000000000002", name: "commands" },
+      { id: "200000000000000003", name: "staff-chat" },
+      { id: "200000000000000004", name: "logs" },
+    ];
 
     let selectedBotKey = "admin_system";
     let activeCat = "الكل";
+    let openManageIds = new Set();
     let commands = JSON.parse(localStorage.getItem("tc_commands_v2") || "null") || BASE_CMDS;
     let warnRules = JSON.parse(localStorage.getItem("tc_warn_rules") || "null") || {
       enabled: true,
       rules: [{ count: 3, action: "timeout", duration: "10m" }, { count: 5, action: "mute", duration: "1h" }]
     };
+    let dirty = false;
+    let pendingSection = null;
+    let pickerCtx = null;
     let activeArCmdId = null;
     let chart = null;
 
     const toast = (m) => {
       const t = document.getElementById("toast");
       t.textContent = m; t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2300);
+      setTimeout(() => t.classList.remove("show"), 2200);
     };
 
-    const saveCommands = () => localStorage.setItem("tc_commands_v2", JSON.stringify(commands));
+    const setDirty = (v = true) => {
+      dirty = v;
+      document.getElementById("saveBar").classList.toggle("show", dirty);
+    };
 
-    const gearEl = document.getElementById("gearTransition");
-    function playGearEffect(cb) {
-      gearEl.classList.add("active");
-      setTimeout(() => { if (cb) cb(); }, 160);
-      setTimeout(() => gearEl.classList.remove("active"), 470);
-    }
+    const saveLocalAll = () => {
+      localStorage.setItem("tc_commands_v2", JSON.stringify(commands));
+      localStorage.setItem("tc_warn_rules", JSON.stringify(warnRules));
+      localStorage.setItem("tc_guild_roles", JSON.stringify(guildRoles));
+      localStorage.setItem("tc_guild_channels", JSON.stringify(guildChannels));
+      setDirty(false);
+    };
 
     const TITLES = { general:"الرئيسية", commands:"الأوامر والاختصارات", invites:"الدعوات والنقاط", warnings:"التحذيرات والعقوبات", api:"إعدادات الربط" };
+    function applySection(sec) {
+      document.querySelectorAll(".nav-btn, .bb-btn").forEach(b => b.classList.toggle("active", b.dataset.section === sec));
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("sec-" + sec).classList.add("active");
+      document.getElementById("pageTitle").textContent = TITLES[sec];
+      document.getElementById("sidebar").classList.remove("open");
+      document.getElementById("overlay").classList.remove("open");
+    }
     function switchSection(sec) {
-      playGearEffect(() => {
-        document.querySelectorAll(".nav-btn, .bb-btn").forEach(b => b.classList.toggle("active", b.dataset.section === sec));
-        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-        document.getElementById("sec-" + sec).classList.add("active");
-        document.getElementById("pageTitle").textContent = TITLES[sec];
-        document.getElementById("sidebar").classList.remove("open");
-        document.getElementById("overlay").classList.remove("open");
-      });
+      if (dirty && sec !== document.querySelector(".section.active")?.id.replace("sec-", "")) {
+        pendingSection = sec;
+        document.getElementById("saveBar").classList.add("show");
+        toast("احفظ التعديلات قبل الخروج أو اضغط تجاهل");
+        return;
+      }
+      applySection(sec);
     }
     document.querySelectorAll(".nav-btn, .bb-btn").forEach(b => b.onclick = () => switchSection(b.dataset.section));
     document.getElementById("menuBtn").onclick = () => { document.getElementById("sidebar").classList.add("open"); document.getElementById("overlay").classList.add("open"); };
     document.getElementById("overlay").onclick = () => { document.getElementById("sidebar").classList.remove("open"); document.getElementById("overlay").classList.remove("open"); };
+
+    document.getElementById("saveBarBtn").onclick = async () => {
+      saveLocalAll();
+      await syncConfig();
+      if (pendingSection) { const s = pendingSection; pendingSection = null; applySection(s); }
+    };
+    document.getElementById("discardChangesBtn").onclick = () => {
+      commands = JSON.parse(localStorage.getItem("tc_commands_v2") || "null") || BASE_CMDS;
+      setDirty(false);
+      renderCommands();
+      if (pendingSection) { const s = pendingSection; pendingSection = null; applySection(s); }
+    };
 
     function renderBots() {
       const g = document.getElementById("botsGrid"), sb = document.getElementById("sidebarBots");
@@ -603,9 +585,15 @@
       });
     }
 
-    const renderTags = (items, cmdId, field, deny=false) =>
+    const labelOf = (type, id) => {
+      const list = type === "roles" ? guildRoles : guildChannels;
+      const found = list.find(x => String(x.id) === String(id));
+      return found ? found.name : id;
+    };
+
+    const renderTags = (items, cmdId, field, deny = false, type = null) =>
       items.length
-        ? items.map((v, idx) => `<span class="tag ${deny?"deny":""}"><span class="mono">${v}</span><button type="button" data-rm="${cmdId}|${field}|${idx}">×</button></span>`).join("")
+        ? items.map((v, idx) => `<span class="tag ${deny?"deny":""}"><span>${type ? labelOf(type, v) : v}</span><button type="button" data-rm="${cmdId}|${field}|${idx}">×</button></span>`).join("")
         : `<span style="font-size:11px;color:var(--muted);">فارغ (الكل مسموح)</span>`;
 
     function renderCommands() {
@@ -616,6 +604,7 @@
         .filter(c => (activeCat === "الكل" || c.cat === activeCat) &&
           (c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) || c.aliases.some(a => a.toLowerCase().includes(q))))
         .forEach(cmd => {
+          const isOpen = openManageIds.has(cmd.id);
           const card = document.createElement("div");
           card.className = "cmd-card" + (cmd.enabled ? "" : " disabled");
           card.innerHTML = `
@@ -624,76 +613,69 @@
               <label class="switch"><input type="checkbox" ${cmd.enabled?"checked":""} data-en="${cmd.id}" /><span class="slider"></span></label>
             </div>
             <p class="cmd-desc">${cmd.desc}</p>
+            <button type="button" class="manage-btn ${isOpen?"open":""}" data-toggle-manage="${cmd.id}">
+              ${isOpen ? "▲ إغلاق الإدارة" : "إدارة"}
+            </button>
 
-            ${cmd.id === "autoreply" ? `
-              <div class="block-box">
-                <div class="block-title">
-                  <span>💬 الردود التلقائية (${(cmd.auto_replies_data || []).length})</span>
-                  <button type="button" class="btn btn-primary" style="padding:4px 10px;font-size:11px;" data-open-ar="${cmd.id}">+ إضافة رد تلقائي</button>
+            <div class="manage-panel ${isOpen?"open":""}">
+              ${cmd.id === "autoreply" ? `
+                <div class="block-box">
+                  <div class="block-title">
+                    <span>الردود التلقائية (${(cmd.auto_replies_data || []).length})</span>
+                    <button type="button" class="pick-btn" data-open-ar="${cmd.id}">+ إضافة رد تلقائي</button>
+                  </div>
+                  <div class="tag-list">
+                    ${(cmd.auto_replies_data || []).length
+                      ? cmd.auto_replies_data.map((r, i) => `<span class="tag"><span>${r.trigger} ← ${r.reply} (${r.mode === "reply" ? "ريبلاي" : "رسالة"})</span><button type="button" data-rm-ar="${cmd.id}|${i}">×</button></span>`).join("")
+                      : `<span style="font-size:11px;color:var(--muted);">لا توجد ردود</span>`
+                    }
+                  </div>
                 </div>
-                <div class="tag-list">
-                  ${(cmd.auto_replies_data || []).length
-                    ? cmd.auto_replies_data.map((r, i) => `
-                        <span class="tag">
-                          <span>${r.trigger} ← ${r.reply} (${r.mode === "reply" ? "ريبلاي" : "رسالة"})</span>
-                          <button type="button" data-rm-ar="${cmd.id}|${i}">×</button>
-                        </span>
-                      `).join("")
-                    : `<span style="font-size:11px;color:var(--muted);">لا توجد ردود مضافة بعد</span>`
-                  }
+              ` : ""}
+
+              <div class="block-box">
+                <div class="block-title"><span>الاختصارات (Enter)</span></div>
+                <div class="tag-list">${renderTags(cmd.aliases, cmd.id, "aliases", false)}</div>
+                <input class="input mono" placeholder="اكتب اختصار ثم Enter..." data-add="${cmd.id}|aliases" />
+              </div>
+
+              <div class="perms-2x2">
+                <div class="block-box">
+                  <div class="block-title"><span>رتب مسموحة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|allowed_roles|roles">اختيار</button></div>
+                  <div class="tag-list">${renderTags(cmd.allowed_roles, cmd.id, "allowed_roles", false, "roles")}</div>
+                </div>
+                <div class="block-box">
+                  <div class="block-title"><span>رتب ممنوعة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|denied_roles|roles">اختيار</button></div>
+                  <div class="tag-list">${renderTags(cmd.denied_roles, cmd.id, "denied_roles", true, "roles")}</div>
+                </div>
+                <div class="block-box">
+                  <div class="block-title"><span>رومات مسموحة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|allowed_channels|channels">اختيار</button></div>
+                  <div class="tag-list">${renderTags(cmd.allowed_channels, cmd.id, "allowed_channels", false, "channels")}</div>
+                </div>
+                <div class="block-box">
+                  <div class="block-title"><span>رومات ممنوعة</span><button type="button" class="pick-btn" data-pick="${cmd.id}|denied_channels|channels">اختيار</button></div>
+                  <div class="tag-list">${renderTags(cmd.denied_channels, cmd.id, "denied_channels", true, "channels")}</div>
                 </div>
               </div>
-            ` : ""}
 
-            <div class="block-box">
-              <div class="block-title"><span>⚡ الاختصارات (Enter للإضافة)</span></div>
-              <div class="tag-list">${renderTags(cmd.aliases, cmd.id, "aliases", false)}</div>
-              <input class="input mono" placeholder="اكتب اختصار ثم Enter..." data-add="${cmd.id}|aliases" />
-            </div>
-
-            <div class="perms-grid">
-              <div class="block-box">
-                <div class="block-title"><span>✅ رتب مسموحة</span></div>
-                <div class="tag-list">${renderTags(cmd.allowed_roles, cmd.id, "allowed_roles", false)}</div>
-                <input class="input mono" placeholder="ID رتبة + Enter" data-add="${cmd.id}|allowed_roles" />
+              <div class="msg-opts">
+                <label class="check-row"><span>حذف رسالة العضو</span><label class="switch"><input type="checkbox" ${cmd.delete_user_msg?"checked":""} data-chk="${cmd.id}|delete_user_msg" /><span class="slider"></span></label></label>
+                <label class="check-row"><span>حذف رسالة العضو والبوت</span><label class="switch"><input type="checkbox" ${cmd.delete_both_msgs?"checked":""} data-chk="${cmd.id}|delete_both_msgs" /><span class="slider"></span></label></label>
               </div>
-              <div class="block-box">
-                <div class="block-title"><span>⛔ رتب ممنوعة</span></div>
-                <div class="tag-list">${renderTags(cmd.denied_roles, cmd.id, "denied_roles", true)}</div>
-                <input class="input mono" placeholder="ID رتبة + Enter" data-add="${cmd.id}|denied_roles" />
-              </div>
-            </div>
-
-            <div class="perms-grid">
-              <div class="block-box">
-                <div class="block-title"><span># رومات مسموحة</span></div>
-                <div class="tag-list">${renderTags(cmd.allowed_channels, cmd.id, "allowed_channels", false)}</div>
-                <input class="input mono" placeholder="ID روم + Enter" data-add="${cmd.id}|allowed_channels" />
-              </div>
-              <div class="block-box">
-                <div class="block-title"><span>🚫 رومات ممنوعة</span></div>
-                <div class="tag-list">${renderTags(cmd.denied_channels, cmd.id, "denied_channels", true)}</div>
-                <input class="input mono" placeholder="ID روم + Enter" data-add="${cmd.id}|denied_channels" />
-              </div>
-            </div>
-
-            <div class="msg-opts">
-              <label class="check-row">
-                <span>حذف رسالة العضو بعد التنفيذ</span>
-                <label class="switch"><input type="checkbox" ${cmd.delete_user_msg?"checked":""} data-chk="${cmd.id}|delete_user_msg" /><span class="slider"></span></label>
-              </label>
-              <label class="check-row">
-                <span>حذف رسالة العضو والبوت معاً</span>
-                <label class="switch"><input type="checkbox" ${cmd.delete_both_msgs?"checked":""} data-chk="${cmd.id}|delete_both_msgs" /><span class="slider"></span></label>
-              </label>
             </div>
           `;
           grid.appendChild(card);
         });
 
+      grid.querySelectorAll("[data-toggle-manage]").forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.toggleManage;
+        openManageIds.has(id) ? openManageIds.delete(id) : openManageIds.add(id);
+        renderCommands();
+      });
+
       grid.querySelectorAll("[data-en]").forEach(el => el.onchange = () => {
-        const c = commands.find(x => x.id === el.dataset.en);
-        c.enabled = el.checked; saveCommands(); renderCommands();
+        commands.find(x => x.id === el.dataset.en).enabled = el.checked;
+        setDirty(true); renderCommands();
       });
 
       grid.querySelectorAll("[data-chk]").forEach(el => el.onchange = () => {
@@ -701,7 +683,7 @@
         const c = commands.find(x => x.id === id);
         c[field] = el.checked;
         if (field === "delete_both_msgs" && el.checked) c.delete_user_msg = true;
-        saveCommands(); renderCommands();
+        setDirty(true); renderCommands();
       });
 
       grid.querySelectorAll("[data-add]").forEach(inp => inp.onkeydown = (e) => {
@@ -713,56 +695,101 @@
         const c = commands.find(x => x.id === id);
         if (!c[field].includes(val)) c[field].push(val);
         inp.value = "";
-        saveCommands(); renderCommands();
+        setDirty(true); renderCommands();
       });
 
       grid.querySelectorAll("[data-rm]").forEach(btn => btn.onclick = () => {
         const [id, field, idx] = btn.dataset.rm.split("|");
-        const c = commands.find(x => x.id === id);
-        c[field].splice(Number(idx), 1);
-        saveCommands(); renderCommands();
+        commands.find(x => x.id === id)[field].splice(Number(idx), 1);
+        setDirty(true); renderCommands();
       });
 
-      grid.querySelectorAll("[data-open-ar]").forEach(btn => {
-        btn.onclick = () => {
-          activeArCmdId = btn.dataset.openAr;
-          arModal.classList.add("open");
-        };
+      grid.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = () => {
+        const [cmdId, field, type] = btn.dataset.pick.split("|");
+        openPicker(cmdId, field, type);
       });
 
-      grid.querySelectorAll("[data-rm-ar]").forEach(btn => {
-        btn.onclick = () => {
-          const [id, idx] = btn.dataset.rmAr.split("|");
-          const c = commands.find(x => x.id === id);
-          c.auto_replies_data.splice(Number(idx), 1);
-          saveCommands(); renderCommands();
-        };
+      grid.querySelectorAll("[data-open-ar]").forEach(btn => btn.onclick = () => {
+        activeArCmdId = btn.dataset.openAr;
+        document.getElementById("arModal").classList.add("open");
+      });
+
+      grid.querySelectorAll("[data-rm-ar]").forEach(btn => btn.onclick = () => {
+        const [id, idx] = btn.dataset.rmAr.split("|");
+        commands.find(x => x.id === id).auto_replies_data.splice(Number(idx), 1);
+        setDirty(true); renderCommands();
       });
     }
     document.getElementById("cmdSearch").oninput = renderCommands;
 
+    // Picker Modal
+    let pickerSelected = new Set();
+    function openPicker(cmdId, field, type) {
+      const cmd = commands.find(x => x.id === cmdId);
+      pickerCtx = { cmdId, field, type };
+      pickerSelected = new Set((cmd[field] || []).map(String));
+      document.getElementById("pickerTitle").textContent = type === "roles" ? "اختيار رتب السيرفر" : "اختيار رومات السيرفر";
+      document.getElementById("pickerSearch").value = "";
+      document.getElementById("pickerManualId").value = "";
+      renderPickerList();
+      document.getElementById("pickerModal").classList.add("open");
+    }
+    function renderPickerList() {
+      const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
+      const source = pickerCtx.type === "roles" ? guildRoles : guildChannels;
+      const list = document.getElementById("pickerList");
+      list.innerHTML = "";
+      source
+        .filter(item => item.name.toLowerCase().includes(q) || String(item.id).includes(q))
+        .forEach(item => {
+          const checked = pickerSelected.has(String(item.id));
+          const row = document.createElement("label");
+          row.className = "picker-item";
+          row.innerHTML = `<span>${item.name} <small class="mono" style="color:var(--muted);">(${item.id})</small></span><input type="checkbox" ${checked?"checked":""} />`;
+          const cb = row.querySelector("input");
+          cb.onchange = () => cb.checked ? pickerSelected.add(String(item.id)) : pickerSelected.delete(String(item.id));
+          list.appendChild(row);
+        });
+    }
+    document.getElementById("pickerSearch").oninput = renderPickerList;
+    document.getElementById("pickerAddManualBtn").onclick = () => {
+      const id = document.getElementById("pickerManualId").value.trim();
+      if (!id) return;
+      const arr = pickerCtx.type === "roles" ? guildRoles : guildChannels;
+      if (!arr.some(x => String(x.id) === id)) arr.push({ id, name: id });
+      pickerSelected.add(id);
+      document.getElementById("pickerManualId").value = "";
+      renderPickerList();
+    };
+    document.getElementById("closePickerBtn").onclick = () => document.getElementById("pickerModal").classList.remove("open");
+    document.getElementById("savePickerBtn").onclick = () => {
+      const cmd = commands.find(x => x.id === pickerCtx.cmdId);
+      cmd[pickerCtx.field] = Array.from(pickerSelected);
+      document.getElementById("pickerModal").classList.remove("open");
+      setDirty(true); renderCommands();
+    };
+
     // Add Command Modal
-    const modal = document.getElementById("cmdModal");
-    document.getElementById("openAddCmdBtn").onclick = () => modal.classList.add("open");
-    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+    const cmdModal = document.getElementById("cmdModal");
+    document.getElementById("openAddCmdBtn").onclick = () => cmdModal.classList.add("open");
+    document.getElementById("closeModalBtn").onclick = () => cmdModal.classList.remove("open");
     document.getElementById("confirmAddCmdBtn").onclick = () => {
       const name = document.getElementById("newCmdName").value.trim();
       if (!name) return toast("اكتب اسم الأمر");
       const alias = document.getElementById("newCmdAlias").value.trim();
       commands.unshift({
-        id: "cmd_" + Date.now(),
-        name,
+        id: "cmd_" + Date.now(), name,
         desc: document.getElementById("newCmdDesc").value.trim() || "أمر مخصص",
         cat: document.getElementById("newCmdCat").value,
-        enabled: true,
-        aliases: alias ? [alias] : [name],
+        enabled: true, aliases: alias ? [alias] : [name],
         allowed_roles: [], denied_roles: [], allowed_channels: [], denied_channels: [],
         delete_user_msg: false, delete_both_msgs: false, auto_replies_data: [],
       });
-      saveCommands(); renderCommands(); modal.classList.remove("open"); toast("تمت إضافة الأمر");
+      cmdModal.classList.remove("open");
+      setDirty(true); renderCommands();
     };
 
-    // Add Auto-Reply Modal
+    // Auto-Reply Modal
     const arModal = document.getElementById("arModal");
     document.getElementById("closeArModalBtn").onclick = () => arModal.classList.remove("open");
     document.getElementById("confirmAddArBtn").onclick = () => {
@@ -771,16 +798,14 @@
       const mode = document.getElementById("arMode").value;
       if (!trigger || !reply) return toast("اكتب الكلمة والرد");
       const cmd = commands.find(c => c.id === activeArCmdId);
-      if (!cmd) return;
-      cmd.auto_replies_data = cmd.auto_replies_data || [];
       cmd.auto_replies_data.push({ trigger, reply, mode });
       document.getElementById("arTrigger").value = "";
       document.getElementById("arReply").value = "";
-      saveCommands(); renderCommands(); arModal.classList.remove("open");
-      toast("تمت إضافة الرد التلقائي");
+      arModal.classList.remove("open");
+      setDirty(true); renderCommands();
     };
 
-    // Invites
+    // Invites & Warnings
     document.getElementById("saveInvBtn").onclick = () => {
       localStorage.setItem("tc_invites", JSON.stringify({
         enabled: document.getElementById("invEnabled").checked,
@@ -790,7 +815,6 @@
       toast("تم حفظ إعدادات الدعوات");
     };
 
-    // Warnings
     function renderWarnRules() {
       document.getElementById("warnMasterToggle").checked = warnRules.enabled;
       const box = document.getElementById("warnRulesList"); box.innerHTML = "";
@@ -799,15 +823,15 @@
         row.innerHTML = `<input type="number" class="input" value="${r.count}" data-rc="${i}" /><select data-ra="${i}"><option value="timeout" ${r.action==="timeout"?"selected":""}>تايم أوت</option><option value="mute" ${r.action==="mute"?"selected":""}>ميوت</option><option value="kick" ${r.action==="kick"?"selected":""}>طرد</option><option value="ban" ${r.action==="ban"?"selected":""}>باند</option></select><input class="input" value="${r.duration}" data-rd="${i}" /><button class="btn btn-danger" data-x="${i}">حذف</button>`;
         box.appendChild(row);
       });
-      box.querySelectorAll("[data-rc]").forEach(e => e.oninput = () => { warnRules.rules[e.dataset.rc].count = Number(e.value)||1; updateJson(); });
-      box.querySelectorAll("[data-ra]").forEach(e => e.onchange = () => { warnRules.rules[e.dataset.ra].action = e.value; updateJson(); });
-      box.querySelectorAll("[data-rd]").forEach(e => e.oninput = () => { warnRules.rules[e.dataset.rd].duration = e.value; updateJson(); });
-      box.querySelectorAll("[data-x]").forEach(e => e.onclick = () => { warnRules.rules.splice(e.dataset.x, 1); renderWarnRules(); });
+      box.querySelectorAll("[data-rc]").forEach(e => e.oninput = () => { warnRules.rules[e.dataset.rc].count = Number(e.value)||1; updateJson(); setDirty(true); });
+      box.querySelectorAll("[data-ra]").forEach(e => e.onchange = () => { warnRules.rules[e.dataset.ra].action = e.value; updateJson(); setDirty(true); });
+      box.querySelectorAll("[data-rd]").forEach(e => e.oninput = () => { warnRules.rules[e.dataset.rd].duration = e.value; updateJson(); setDirty(true); });
+      box.querySelectorAll("[data-x]").forEach(e => e.onclick = () => { warnRules.rules.splice(e.dataset.x, 1); renderWarnRules(); setDirty(true); });
       updateJson();
     }
     const updateJson = () => document.getElementById("warnJsonBox").textContent = JSON.stringify(warnRules, null, 2);
-    document.getElementById("addRuleBtn").onclick = () => { warnRules.rules.push({ count: 3, action: "timeout", duration: "10m" }); renderWarnRules(); };
-    document.getElementById("saveWarnBtn").onclick = () => { localStorage.setItem("tc_warn_rules", JSON.stringify(warnRules)); toast("تم حفظ القواعد"); };
+    document.getElementById("addRuleBtn").onclick = () => { warnRules.rules.push({ count: 3, action: "timeout", duration: "10m" }); renderWarnRules(); setDirty(true); };
+    document.getElementById("saveWarnBtn").onclick = () => { saveLocalAll(); toast("تم حفظ القواعد"); };
 
     // API & Sync
     const getApi = () => ({
@@ -819,37 +843,49 @@
       localStorage.setItem("tc_api_url", url); localStorage.setItem("tc_api_key", key);
       toast("تم حفظ الربط");
     };
-    const syncConfig = async () => {
+    async function syncConfig() {
+      saveLocalAll();
       const { url, key } = getApi();
       const autoRepliesObj = Object.fromEntries(
-        (commands.find(c => c.id === "autoreply")?.auto_replies_data || [])
-          .map(r => [r.trigger, { reply: r.reply, mode: r.mode }])
+        (commands.find(c => c.id === "autoreply")?.auto_replies_data || []).map(r => [r.trigger, { reply: r.reply, mode: r.mode }])
       );
-      const payload = {
-        bot: selectedBotKey,
-        commands: Object.fromEntries(commands.map(c => [c.id, c])),
-        auto_replies: autoRepliesObj,
-        warn_rules: warnRules,
-        invite_system: JSON.parse(localStorage.getItem("tc_invites") || "{}"),
-      };
       try {
         const res = await fetch(`${url}/api/config`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "X-API-Key": key },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            bot: selectedBotKey,
+            commands: Object.fromEntries(commands.map(c => [c.id, c])),
+            auto_replies: autoRepliesObj,
+            warn_rules: warnRules,
+            invite_system: JSON.parse(localStorage.getItem("tc_invites") || "{}"),
+          }),
         });
-        toast(res.ok ? "تمت مزامنة الإعدادات مع البوت ✅" : "تحقق من مفتاح الربط");
-      } catch { toast("تعذر الوصول للـ API (تم الحفظ محلياً)"); }
-    };
+        toast(res.ok ? "تم الحفظ والمزامنة" : "تم الحفظ محلياً (تحقق من المفتاح)");
+      } catch { toast("تم الحفظ محلياً"); }
+    }
     document.getElementById("syncConfigBtn").onclick = syncConfig;
     document.getElementById("testApiBtn").onclick = async () => {
       const { url, key } = getApi();
       try {
         const res = await fetch(`${url}/api/stats?bot=${selectedBotKey}`, { headers: { "X-API-Key": key } });
-        toast(res.ok ? "متصل بالـ API ✅" : "خطأ في الاتصال");
+        toast(res.ok ? "متصل بالـ API" : "خطأ في الاتصال");
       } catch { toast("تعذر الاتصال"); }
     };
-    document.getElementById("refreshBtn").onclick = () => renderBots();
+    document.getElementById("refreshBtn").onclick = async () => {
+      const { url, key } = getApi();
+      try {
+        const res = await fetch(`${url}/api/stats?bot=${selectedBotKey}`, { headers: { "X-API-Key": key } });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.roles_list)) guildRoles = data.roles_list;
+          if (Array.isArray(data.channels_list)) guildChannels = data.channels_list;
+          saveLocalAll();
+          toast("تم تحديث رتب ورومات السيرفر");
+        }
+      } catch { toast("تعذر جلب بيانات السيرفر"); }
+      renderBots(); renderCommands();
+    };
 
     renderBots(); renderCats(); renderCommands(); renderWarnRules();
   </script>
