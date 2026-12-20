@@ -12,8 +12,8 @@
     :root {
       --bg-deep: #071120;
       --card: rgba(16, 33, 61, 0.78);
-      --border: rgba(186, 230, 253, 0.18);
-      --border-glow: rgba(56, 189, 248, 0.6);
+      --border: rgba(186, 230, 253, 0.22);
+      --border-glow: rgba(56, 189, 248, 0.65);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --ice: #38bdf8;
@@ -28,8 +28,8 @@
     body {
       font-family: 'Cairo', system-ui, sans-serif;
       background:
-        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(226, 232, 240, 0.14), transparent 32%),
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.24), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(226, 232, 240, 0.16), transparent 32%),
         linear-gradient(155deg, #071120 0%, #0b1930 52%, #13284a 100%);
       background-attachment: fixed;
       color: var(--text);
@@ -37,8 +37,30 @@
       overflow-x: hidden;
     }
 
+    /* Permanent Snowfall Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Frosty Screen Edges */
+    .frost-edge {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      box-shadow:
+        inset 0 0 38px rgba(186, 230, 253, 0.28),
+        inset 0 0 90px rgba(56, 189, 248, 0.14);
+      border: 2px solid rgba(224, 242, 254, 0.32);
+    }
+
     .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; display: inline-block; }
-    .app { display: flex; min-height: 100vh; }
+    .app { display: flex; min-height: 100vh; position: relative; z-index: 10; }
 
     /* Gear Transition FX */
     .gear-fx {
@@ -104,7 +126,7 @@
     .overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.72); z-index: 50; }
 
     /* Main */
-    .main { flex: 1; margin-right: 266px; padding: 16px 20px 115px; max-width: 100%; }
+    .main { flex: 1; margin-right: 266px; padding: 16px 20px 125px; max-width: 100%; }
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border);
@@ -172,7 +194,7 @@
     }
     .cat-pill.active { background: var(--ice); color: #071120; border-color: transparent; }
 
-    /* Compact Command Cards (Clean List) */
+    /* Compact Command Cards */
     .cmds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 12px; }
     .cmd-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 15px;
@@ -192,7 +214,7 @@
     }
     .manage-btn:hover { background: rgba(56,189,248,0.26); }
 
-    /* Dedicated Command Page Elements */
+    /* Dedicated Command Page */
     .detail-head {
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
       padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
@@ -230,14 +252,51 @@
     .rule-row { display: grid; grid-template-columns: 90px 1fr 1fr auto; gap: 8px; align-items: center; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); margin-bottom: 8px; }
     pre.code-box { background: #050c18; border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--frost); font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; direction: ltr; text-align: left; }
 
+    /* Frosty Save Bar with Snowflakes & Snowman */
     .save-bar {
       position: fixed; left: 20px; right: 286px; bottom: 16px; z-index: 80;
-      background: rgba(13, 31, 58, 0.96); backdrop-filter: blur(14px);
-      border: 1px solid var(--ice); border-radius: 12px; padding: 10px 16px;
+      background:
+        radial-gradient(circle at 12% 30%, rgba(255,255,255,0.32) 0 2px, transparent 3px),
+        radial-gradient(circle at 28% 75%, rgba(255,255,255,0.28) 0 2.5px, transparent 3.5px),
+        radial-gradient(circle at 52% 25%, rgba(255,255,255,0.3) 0 2px, transparent 3px),
+        radial-gradient(circle at 74% 70%, rgba(255,255,255,0.25) 0 2px, transparent 3px),
+        linear-gradient(135deg, rgba(186,230,253,0.26), rgba(14,42,76,0.92));
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(224, 242, 254, 0.72);
+      border-radius: 16px;
+      padding: 11px 16px;
       display: none; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      box-shadow:
+        0 12px 32px rgba(2, 132, 199, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      overflow: hidden;
     }
     .save-bar.show { display: flex; }
+    .save-bar-flakes {
+      position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+    }
+    .save-bar-flakes span {
+      position: absolute; top: -12px; color: rgba(255,255,255,0.85); font-size: 12px;
+      animation: barSnow 4.2s linear infinite;
+    }
+    .save-bar-flakes span:nth-child(1) { left: 10%; animation-delay: 0s; }
+    .save-bar-flakes span:nth-child(2) { left: 26%; animation-delay: 1.1s; }
+    .save-bar-flakes span:nth-child(3) { left: 44%; animation-delay: 2.3s; }
+    .save-bar-flakes span:nth-child(4) { left: 63%; animation-delay: 0.7s; }
+    .save-bar-flakes span:nth-child(5) { left: 82%; animation-delay: 1.9s; }
+    @keyframes barSnow {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(58px) rotate(180deg); opacity: 0; }
+    }
+    .save-bar-label {
+      position: relative; z-index: 2;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 800; color: #f0f9ff;
+      text-shadow: 0 1px 8px rgba(56,189,248,0.5);
+    }
+    .snowman { font-size: 22px; filter: drop-shadow(0 0 8px rgba(255,255,255,0.65)); }
+    .save-bar-actions { position: relative; z-index: 2; display: flex; gap: 8px; }
 
     .bottom-bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #0a162b; border-top: 1px solid var(--border); padding: 7px 6px 9px; z-index: 55; justify-content: space-around; }
     .bb-btn { background: none; border: none; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
@@ -258,7 +317,7 @@
       .sidebar { transform: translateX(100%); }
       .sidebar.open { transform: translateX(0); }
       .overlay.open { display: block; }
-      .main { margin-right: 0; padding: 12px 12px 125px; }
+      .main { margin-right: 0; padding: 12px 12px 135px; }
       .save-bar { right: 12px; left: 12px; bottom: 62px; flex-wrap: wrap; }
       .menu-btn { display: grid; place-items: center; }
       .bottom-bar { display: flex; }
@@ -267,6 +326,9 @@
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas"></canvas>
+  <div class="frost-edge" aria-hidden="true"></div>
+
   <div class="gear-fx" id="gearFx" aria-hidden="true">
     <div class="gear-backdrop"></div>
     <svg class="gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -350,7 +412,6 @@
         <div class="cmds-grid" id="cmdsGrid"></div>
       </section>
 
-      <!-- Dedicated Command Page -->
       <section class="section" id="sec-cmd-detail">
         <div class="card" id="cmdDetailCard"></div>
       </section>
@@ -401,8 +462,11 @@
   </div>
 
   <div class="save-bar" id="saveBar">
-    <span style="font-size:13px;font-weight:700;">يوجد تعديلات غير محفوظة — احفظ قبل الخروج</span>
-    <div style="display:flex;gap:8px;">
+    <div class="save-bar-flakes" aria-hidden="true">
+      <span>❄</span><span>❅</span><span>❄</span><span>❆</span><span>❄</span>
+    </div>
+    <span class="save-bar-label"><span class="snowman">⛄</span> يوجد تعديلات غير محفوظة — احفظ قبل الخروج</span>
+    <div class="save-bar-actions">
       <button class="btn btn-ghost" id="discardChangesBtn">تجاهل</button>
       <button class="btn btn-primary" id="saveBarBtn">حفظ</button>
     </div>
@@ -468,6 +532,42 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // Permanent Snowfall
+    (() => {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      const flakes = Array.from({ length: 85 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.8,
+        vy: 0.6 + Math.random() * 1.4,
+        vx: -0.4 + Math.random() * 0.8,
+        a: 0.35 + Math.random() * 0.6,
+      }));
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.01) * 0.25;
+          if (f.y > h) { f.y = -8; f.x = Math.random() * w; }
+          if (f.x > w) f.x = 0;
+          if (f.x < 0) f.x = w;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(224, 242, 254, ${f.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
     const BOTS = [
       { key: "admin_system", members: 234, online: 39, channels: 78, roles: 112 },
       { key: "tickets",      members: 0,   online: 0,  channels: 12, roles: 8   },
@@ -812,7 +912,6 @@
 
     document.getElementById("cmdSearch").oninput = renderCommands;
 
-    // Picker Modal
     function openPicker(cmdId, field, type) {
       const cmd = commands.find(x => x.id === cmdId);
       pickerCtx = { cmdId, field, type };
@@ -856,7 +955,6 @@
       setDirty(true); renderCommandDetail(pickerCtx.cmdId);
     };
 
-    // Modals
     const cmdModal = document.getElementById("cmdModal");
     document.getElementById("openAddCmdBtn").onclick = () => cmdModal.classList.add("open");
     document.getElementById("closeModalBtn").onclick = () => cmdModal.classList.remove("open");
@@ -891,7 +989,6 @@
       setDirty(true); renderCommandDetail(currentCmdId);
     };
 
-    // Invites & Warnings
     document.getElementById("saveInvBtn").onclick = () => {
       localStorage.setItem("tc_invites", JSON.stringify({
         enabled: document.getElementById("invEnabled").checked,
@@ -919,7 +1016,6 @@
     document.getElementById("addRuleBtn").onclick = () => { warnRules.rules.push({ count: 3, action: "timeout", duration: "10m" }); renderWarnRules(); setDirty(true); };
     document.getElementById("saveWarnBtn").onclick = () => { saveLocalAll(); toast("تم حفظ القواعد"); };
 
-    // API & Sync
     const getApi = () => ({
       url: document.getElementById("apiUrl").value.trim().replace(/\/+$/,""),
       key: document.getElementById("apiKey").value.trim(),
