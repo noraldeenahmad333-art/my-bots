@@ -1,3 +1,4 @@
+import json
 import os
 import httpx
 from fastapi import FastAPI, Request, HTTPException, Depends
@@ -125,11 +126,36 @@ def get_config(bot: str = "admin_system"):
     return JSONResponse(CONFIG_STORE.get(bot, {"bot": bot, "commands": {}}))
 
 
+@app.get("/api/stats")
+async def get_stats(bot: str = "admin_system"):
+    cfg = CONFIG_STORE.get(bot, {"bot": bot, "commands": {}})
+    cfg_file = Path("config.json")
+    file_cfg = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.exists() else {}
+    protection = cfg.get("protection") or file_cfg.get("protection") or {}
+    merged = {**file_cfg, **cfg, "protection": protection}
+    return {
+        "bot_name": bot,
+        "members": merged.get("members", 0),
+        "online": merged.get("online", 0),
+        "channels": merged.get("channels", 0),
+        "roles": merged.get("roles", 0),
+        "config": merged,
+    }
+
+
 @app.post("/api/config", dependencies=[Depends(require_admin)])
 async def save_config(request: Request):
     payload = await request.json()
     bot_key = payload.get("bot", "admin_system")
-    CONFIG_STORE[bot_key] = payload
+    current = dict(CONFIG_STORE.get(bot_key, {"bot": bot_key, "commands": {}}))
+    current.update(payload)
+    CONFIG_STORE[bot_key] = current
+
+    cfg_file = Path("config.json")
+    file_cfg = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.exists() else {}
+    if "protection" in payload:
+        file_cfg["protection"] = payload["protection"]
+        cfg_file.write_text(json.dumps(file_cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"ok": True, "bot": bot_key}
 
 
