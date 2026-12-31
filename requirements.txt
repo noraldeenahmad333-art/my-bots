@@ -6,4 +6,5 @@ discord.py
 python-dotenv
 httpx
 jinja2
+itsdangerous
 
