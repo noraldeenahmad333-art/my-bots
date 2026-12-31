@@ -1,114 +1,133 @@
-import json
 import os
-from pathlib import Path
-from typing import Any
-from fastapi import FastAPI, Header, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+import httpx
+from fastapi import FastAPI, Request, HTTPException, Depends
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
 
-API_KEY = os.getenv("DASHBOARD_API_KEY", "change-me-secret").strip()
-STATE_FILE = Path(os.getenv("STATE_FILE", "/tmp/dashboard_state.json"))
-TEMPLATE_FILE = Path(__file__).resolve().parent / "templates" / "index.html"
+app = FastAPI(title="TAHRAN COMMUNITY Dashboard")
 
-app = FastAPI(title="Bots Control Panel")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SESSION_SECRET", "change-this-secret-in-render"),
+    same_site="lax",
+    https_only=True,
+)
 
+if os.path.isdir("static"):
+    app.mount("/static", StaticFiles(directory="static"), name="static")
 
-def load_state() -> dict[str, Any]:
-    if STATE_FILE.exists():
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    return {
-        "bots": {
-            "tickets": {"online": False, "meta": {}, "pending_commands": []},
-            "broadcast": {"online": False, "meta": {}, "pending_commands": []},
-            "admin_system": {"online": False, "meta": {}, "pending_commands": []},
-        }
-    }
+templates = Jinja2Templates(directory="templates")
 
+CLIENT_ID = os.getenv("DISCORD_CLIENT_ID", "")
+CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET", "")
+REDIRECT_URI = os.getenv("DISCORD_REDIRECT_URI", "https://my-bots-ctkm.onrender.com/callback")
+TARGET_GUILD_ID = os.getenv("TARGET_GUILD_ID", "")
+BOT_API_KEY = os.getenv("API_KEY", "")
+ADMINISTRATOR = 0x8
 
-def save_state(state: dict[str, Any]) -> None:
-    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def verify_key(x_api_key: str | None) -> None:
-    if not x_api_key or x_api_key.strip() != API_KEY:
-        raise HTTPException(status_code=401, detail="Unauthorized")
+CONFIG_STORE = {}
 
 
-class HeartbeatPayload(BaseModel):
-    bot_name: str
-    online: bool = True
-    meta: dict[str, Any] = {}
-
-
-class CommandPayload(BaseModel):
-    bot_name: str
-    command: str
-    args: dict[str, Any] = {}
+def require_admin(request: Request):
+    api_key = request.headers.get("X-API-Key")
+    if BOT_API_KEY and api_key == BOT_API_KEY:
+        return True
+    user = request.session.get("user")
+    if not user or not user.get("is_admin"):
+        raise HTTPException(
+            status_code=403,
+            detail="تحتاج صلاحية Administrator في السيرفر لتعديل الإعدادات",
+        )
+    return True
 
 
 @app.get("/", response_class=HTMLResponse)
-def index() -> str:
-    return TEMPLATE_FILE.read_text(encoding="utf-8")
+async def index(request: Request):
+    return templates.TemplateResponse("index.html", {"request": request})
 
 
-@app.get("/api/state")
-def get_state() -> dict[str, Any]:
-    return load_state()
+@app.get("/login")
+def login():
+    if not CLIENT_ID:
+        raise HTTPException(status_code=500, detail="DISCORD_CLIENT_ID غير مضبوط")
+    url = (
+        "https://discord.com/api/oauth2/authorize"
+        f"?client_id={CLIENT_ID}"
+        f"&redirect_uri={REDIRECT_URI}"
+        "&response_type=code"
+        "&scope=identify%20guilds"
+    )
+    return RedirectResponse(url)
 
 
-@app.post("/api/heartbeat")
-def heartbeat(payload: HeartbeatPayload, x_api_key: str | None = Header(default=None)) -> dict[str, Any]:
-    verify_key(x_api_key)
-    state = load_state()
-    bots = state.setdefault("bots", {})
-    entry = bots.setdefault(payload.bot_name, {"pending_commands": []})
-    entry["online"] = payload.online
-    entry["meta"] = payload.meta
-    pending = list(entry.get("pending_commands", []))
-    entry["pending_commands"] = []
-    save_state(state)
-    return {"ok": True, "commands": pending}
+@app.get("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse("/")
 
 
-@app.post("/api/command")
-def queue_command(payload: CommandPayload, x_api_key: str | None = Header(default=None)) -> dict[str, Any]:
-    verify_key(x_api_key)
-    state = load_state()
-    bots = state.setdefault("bots", {})
-    entry = bots.setdefault(payload.bot_name, {"online": False, "pending_commands": []})
-    entry.setdefault("pending_commands", []).append({"command": payload.command, "args": payload.args})
-    save_state(state)
-    return {"ok": True}
+@app.get("/callback")
+async def callback(request: Request, code: str):
+    async with httpx.AsyncClient(timeout=15) as client:
+        token_res = await client.post(
+            "https://discord.com/api/oauth2/token",
+            data={
+                "client_id": CLIENT_ID,
+                "client_secret": CLIENT_SECRET,
+                "grant_type": "authorization_code",
+                "code": code,
+                "redirect_uri": REDIRECT_URI,
+            },
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        if token_res.status_code != 200:
+            raise HTTPException(status_code=400, detail="فشل تبادل رمز Discord OAuth2")
 
+        access_token = token_res.json().get("access_token")
+        headers = {"Authorization": f"Bearer {access_token}"}
 
-@app.get("/api/stats")
-def api_stats(bot: str = Query(default="admin_system")):
-    state = load_state()
-    entry = state.get("bots", {}).get(bot, {})
-    meta = entry.get("meta", {}) if isinstance(entry, dict) else {}
-    return {
-        "bot": bot,
-        "online": entry.get("online", False),
-        "bot_name": meta.get("bot_name", bot),
-        "members": meta.get("members", 0),
-        "online_members": meta.get("online", 0),
-        "channels": meta.get("channels", 0),
-        "roles": meta.get("roles", 0),
-        "config": meta.get("config", {}),
+        user_res = await client.get("https://discord.com/api/users/@me", headers=headers)
+        guilds_res = await client.get("https://discord.com/api/users/@me/guilds", headers=headers)
+        if user_res.status_code != 200 or guilds_res.status_code != 200:
+            raise HTTPException(status_code=400, detail="تعذر جلب بيانات الحساب أو السيرفرات")
+
+        user = user_res.json()
+        guilds = guilds_res.json()
+
+    is_admin = False
+    for g in guilds:
+        if str(g.get("id")) == str(TARGET_GUILD_ID):
+            perms = int(g.get("permissions", 0))
+            if g.get("owner") or (perms & ADMINISTRATOR) == ADMINISTRATOR:
+                is_admin = True
+            break
+
+    request.session["user"] = {
+        "id": str(user.get("id", "")),
+        "username": user.get("username", "user"),
+        "is_admin": is_admin,
     }
+    return RedirectResponse("/")
 
-@app.post("/api/config")
-def api_config(payload: dict[str, Any], x_api_key: str | None = Header(default=None)):
-    verify_key(x_api_key)
-    bot_name = payload.get("bot", payload.get("bot_name", "admin_system"))
-    args = {k: v for k, v in payload.items() if k not in ("bot", "bot_name")}
-    return queue_command(CommandPayload(bot_name=bot_name, command="update_config", args=args), x_api_key=x_api_key)
 
-@app.post("/api/embed")
-def api_embed(payload: dict[str, Any], x_api_key: str | None = Header(default=None)):
-    verify_key(x_api_key)
-    bot_name = payload.get("bot", payload.get("bot_name", "admin_system"))
-    return queue_command(CommandPayload(bot_name=bot_name, command="send_embed", args=payload), x_api_key=x_api_key)
+@app.get("/api/me")
+def get_me(request: Request):
+    user = request.session.get("user")
+    if not user:
+        return {"logged_in": False, "is_admin": False}
+    return {"logged_in": True, **user}
+
+
+@app.get("/api/config")
+def get_config(bot: str = "admin_system"):
+    return JSONResponse(CONFIG_STORE.get(bot, {"bot": bot, "commands": {}}))
+
+
+@app.post("/api/config", dependencies=[Depends(require_admin)])
+async def save_config(request: Request):
+    payload = await request.json()
+    bot_key = payload.get("bot", "admin_system")
+    CONFIG_STORE[bot_key] = payload
+    return {"ok": True, "bot": bot_key}
