@@ -5,4 +5,5 @@ aiohttp
 discord.py
 python-dotenv
 httpx
+jinja2
 
