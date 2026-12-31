@@ -444,99 +444,7 @@
       </section>
 
       <section class="section" id="sec-commands">
-<!-- قسم الحماية المدمج داخل قائمة الأوامر -->
-<div id="sec-commands-protection" style="margin:14px 0;padding:14px;border-radius:12px;border:1px solid rgba(56,189,248,0.35);background:rgba(15,23,42,0.88);color:#e2e8f0;">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-    <strong>🛡️ الحماية وأوامرها</strong>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" id="toggle-prot-drawer" style="padding:6px 12px;border:0;border-radius:8px;background:#38bdf8;color:#06131e;font-weight:700;cursor:pointer;">فتح الحماية</button>
-      <button type="button" id="save-prot-drawer" style="padding:6px 12px;border:0;border-radius:8px;background:#10b981;color:#041610;font-weight:700;cursor:pointer;">حفظ</button>
-    </div>
-  </div>
-  <div id="prot-drawer-body" style="display:none;margin-top:12px;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:10px;">
-      <div style="padding:10px;border-radius:10px;background:rgba(2,6,23,0.7);border:1px solid rgba(148,163,184,0.2);">
-        <b>🔓 فتح_السيرفر</b><div style="font-size:12px;opacity:.85;">فك Lockdown وإرجاع الكتابة لكل الرومات</div>
-      </div>
-      <div style="padding:10px;border-radius:10px;background:rgba(2,6,23,0.7);border:1px solid rgba(148,163,184,0.2);">
-        <b>🛡️ استثناء</b><div style="font-size:12px;opacity:.85;"><code>-استثناء اضافة/ازالة/قائمة @رتبة/@عضو/#روم</code></div>
-      </div>
-    </div>
-    <div id="prot-drawer-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;"></div>
-  </div>
-</div>
-<script>
-(function(){
-  const RULES = [
-    ["bot_nuke", "نيوك البوتات (باند مباشر)"],
-    ["raid", "Anti-Raid (Lockdown كامل)"],
-    ["spam", "حماية السبام"],
-    ["links", "حماية الروابط"],
-    ["images", "حماية الصور"],
-    ["anti_grief", "حماية التخريب"]
-  ];
-  const body = document.getElementById("prot-drawer-body");
-  const btn = document.getElementById("toggle-prot-drawer");
-  if (btn && body) {
-    btn.onclick = () => {
-      const open = body.style.display !== "none";
-      body.style.display = open ? "none" : "block";
-      btn.textContent = open ? "فتح الحماية" : "إخفاء الحماية";
-    };
-  }
-  async function loadProt(){
-    let prot = {};
-    try {
-      const r = await fetch("/api/stats?bot=admin_system");
-      const d = await r.json();
-      prot = (d.config && d.config.protection) || {};
-    } catch (_) {}
-    const grid = document.getElementById("prot-drawer-grid");
-    if (!grid) return;
-    grid.innerHTML = RULES.map(([k, label]) => {
-      const it = prot[k] || {};
-      const en = k === "bot_nuke" ? (it.enabled !== false) : Boolean(it.enabled);
-      const pu = k === "bot_nuke" ? "ban" : (it.punishment || "timeout");
-      const du = it.duration || "10m";
-      return `
-        <div style="padding:10px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(2,6,23,0.65);display:grid;gap:6px;">
-          <label style="display:flex;justify-content:space-between;align-items:center;">
-            <span>${label}</span>
-            <input type="checkbox" id="pd_en_${k}" ${en ? "checked" : ""}>
-          </label>
-          <select id="pd_pu_${k}" style="padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;">
-            <option value="ban" ${pu==="ban"?"selected":""}>ban</option>
-            <option value="kick" ${pu==="kick"?"selected":""}>kick</option>
-            <option value="timeout" ${pu==="timeout"?"selected":""}>timeout</option>
-            <option value="strip_roles" ${pu==="strip_roles"?"selected":""}>strip_roles</option>
-          </select>
-          <input id="pd_du_${k}" value="${du}" placeholder="المدة: 10m / 1h" style="padding:6px;border-radius:6px;background:#0f172a;color:#fff;border:1px solid #334155;">
-        </div>`;
-    }).join("");
-    const saveBtn = document.getElementById("save-prot-drawer");
-    if (saveBtn) {
-      saveBtn.onclick = async () => {
-        const protection = { enabled: true };
-        for (const [k] of RULES) {
-          protection[k] = {
-            enabled: document.getElementById("pd_en_" + k).checked,
-            punishment: k === "bot_nuke" ? "ban" : document.getElementById("pd_pu_" + k).value,
-            duration: document.getElementById("pd_du_" + k).value.trim() || "10m"
-          };
-        }
-        const res = await fetch("/api/config", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({ bot: "admin_system", protection })
-        });
-        alert(res.ok ? "تم حفظ الحماية ✅" : "فشل الحفظ ❌");
-      };
-    }
-  }
-  loadProt();
-})();
-</script>
-<!-- نهاية قسم الحماية المدمج -->
+
 
         <div class="toolbar">
           <input class="input" style="flex:1;min-width:200px;" id="cmdSearch" placeholder="ابحث عن أمر أو اختصار..." />
@@ -1186,6 +1094,149 @@
   } catch (_) {}
 })();
 </script>
+
+
+
+
+
+<!-- PROT_MODAL_V3_START -->
+<div id="protModalBackdrop" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.82);backdrop-filter:blur(4px);padding:16px;overflow:auto;">
+  <div style="max-width:860px;margin:24px auto;background:#0b1220;border:1px solid #1e293b;border-radius:16px;color:#e2e8f0;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.6);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:14px;">
+      <div>
+        <div style="font-size:17px;font-weight:800;">🛡️ إدارة الحماية واستثناءات كل نوع</div>
+        <div style="font-size:12px;color:#94a3b8;">أمر الديسكورد <code>-استثناء</code> يستثني كامل • هنا الاستثناء لكل حماية لحالها (IDs مفصولة بفاصلة)</div>
+      </div>
+      <button type="button" id="protCloseBtn" style="padding:7px 12px;border-radius:8px;border:1px solid #334155;background:#111827;color:#fff;cursor:pointer;">إغلاق ✕</button>
+    </div>
+
+    <div id="protRulesContainer" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;"></div>
+
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;border-top:1px solid #1e293b;padding-top:14px;">
+      <button type="button" id="protSaveModalBtn" style="padding:10px 18px;border:0;border-radius:10px;background:#10b981;color:#041610;font-weight:800;cursor:pointer;">حفظ الكل</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const RULES = [
+    ["bot_nuke",  "نيوك البوتات (باند مباشر)", true],
+    ["raid",      "Anti-Raid (Lockdown)",      false],
+    ["spam",      "حماية السبام",               false],
+    ["links",     "حماية الروابط",              false],
+    ["images",    "حماية الصور",                false],
+    ["anti_grief","حماية التخريب",              false]
+  ];
+
+  let currentProt = {};
+
+  function parseIds(val){
+    return (val || "").split(/[,\\s]+/).map(s => s.replace(/[<@&#>]/g,"").trim()).filter(s => /^\d+$/.test(s)).map(Number);
+  }
+
+  function openProtModal(){
+    const box = document.getElementById("protRulesContainer");
+    if (!box) return;
+    box.innerHTML = RULES.map(([key, title, forceBan]) => {
+      const r = currentProt[key] || {};
+      const enabled = forceBan ? (r.enabled !== false) : Boolean(r.enabled);
+      const punishment = forceBan ? "ban" : (r.punishment || "timeout");
+      const duration = r.duration || "10m";
+      const exUsers = (r.exempt_users || []).join(", ");
+      const exRoles = (r.exempt_roles || []).join(", ");
+      const exChans = (r.exempt_channels || []).join(", ");
+      return `
+        <div style="background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px;display:grid;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:14px;">${title}</strong>
+            <input type="checkbox" id="pm_en_${key}" ${enabled ? "checked" : ""}>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select id="pm_pu_${key}" ${forceBan ? "disabled" : ""} style="padding:7px;border-radius:8px;background:#0b1220;color:#fff;border:1px solid #334155;">
+              <option value="ban" ${punishment==="ban"?"selected":""}>ban</option>
+              <option value="kick" ${punishment==="kick"?"selected":""}>kick</option>
+              <option value="timeout" ${punishment==="timeout"?"selected":""}>timeout</option>
+              <option value="strip_roles" ${punishment==="strip_roles"?"selected":""}>strip_roles</option>
+            </select>
+            <input id="pm_du_${key}" value="${duration}" placeholder="المدة (10m)" style="padding:7px;border-radius:8px;background:#0b1220;color:#fff;border:1px solid #334155;">
+          </div>
+          <input id="pm_eu_${key}" value="${exUsers}" placeholder="استثناء أعضاء هذه الحماية (IDs)" style="padding:7px;border-radius:8px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;">
+          <input id="pm_er_${key}" value="${exRoles}" placeholder="استثناء رتب هذه الحماية (IDs)" style="padding:7px;border-radius:8px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;">
+          <input id="pm_ec_${key}" value="${exChans}" placeholder="استثناء رومات هذه الحماية (IDs)" style="padding:7px;border-radius:8px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:12px;">
+        </div>`;
+    }).join("");
+    document.getElementById("protModalBackdrop").style.display = "block";
+  }
+
+  async function fetchProt(){
+    try {
+      const r = await fetch("/api/stats?bot=admin_system");
+      const d = await r.json();
+      currentProt = (d.config && d.config.protection) || {};
+    } catch (_) {}
+  }
+
+  function injectProtectionCard(){
+    const grid = document.querySelector("#sec-commands .grid, #sec-commands [class*='grid'], #commandsGrid");
+    if (!grid || document.getElementById("prot-cmd-card")) return;
+    const card = document.createElement("div");
+    card.id = "prot-cmd-card";
+    card.className = "cmd-card card";
+    card.style.cssText = "border:1px solid rgba(56,189,248,.45);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:rgba(15,23,42,.85);";
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>الحماية الشاملة</strong>
+        <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.18);color:#34d399;">مفعل</span>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;">عقوبات، مدد، واستثناءات خاصة بكل حماية</div>
+      <button type="button" id="openProtModalBtn" style="width:100%;padding:9px;border:0;border-radius:10px;background:#1e293b;color:#fff;font-weight:700;cursor:pointer;">⚙️ إدارة</button>
+    `;
+    grid.prepend(card);
+    document.getElementById("openProtModalBtn").onclick = async () => {
+      await fetchProt();
+      openProtModal();
+    };
+  }
+
+  document.addEventListener("click", async (e) => {
+    if (e.target && e.target.id === "protCloseBtn") {
+      document.getElementById("protModalBackdrop").style.display = "none";
+    }
+    if (e.target && e.target.id === "protSaveModalBtn") {
+      const protection = Object.assign({}, currentProt, { enabled: true });
+      for (const [key, , forceBan] of RULES) {
+        const prev = currentProt[key] || {};
+        protection[key] = Object.assign({}, prev, {
+          enabled: document.getElementById("pm_en_" + key).checked,
+          punishment: forceBan ? "ban" : document.getElementById("pm_pu_" + key).value,
+          duration: document.getElementById("pm_du_" + key).value.trim() || "10m",
+          exempt_users: parseIds(document.getElementById("pm_eu_" + key).value),
+          exempt_roles: parseIds(document.getElementById("pm_er_" + key).value),
+          exempt_channels: parseIds(document.getElementById("pm_ec_" + key).value)
+        });
+      }
+      const res = await fetch("/api/config", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ bot: "admin_system", protection })
+      });
+      if (res.ok) {
+        currentProt = protection;
+        alert("تم حفظ الحماية واستثناءاتها ✅");
+        document.getElementById("protModalBackdrop").style.display = "none";
+      } else {
+        alert("فشل الحفظ ❌ (تأكد من تسجيل الدخول كأدمن)");
+      }
+    }
+  });
+
+  const obs = new MutationObserver(() => injectProtectionCard());
+  obs.observe(document.body, { childList: true, subtree: true });
+  fetchProt().then(injectProtectionCard);
+})();
+</script>
+<!-- PROT_MODAL_V3_END -->
 
 </body>
 </html>
