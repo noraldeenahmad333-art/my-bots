@@ -45,7 +45,7 @@ def require_admin(request: Request):
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html", context={})
 
 
 @app.get("/login")
@@ -131,3 +131,8 @@ async def save_config(request: Request):
     bot_key = payload.get("bot", "admin_system")
     CONFIG_STORE[bot_key] = payload
     return {"ok": True, "bot": bot_key}
+
+
+@app.post("/api/heartbeat")
+async def api_heartbeat():
+    return {"ok": True}
