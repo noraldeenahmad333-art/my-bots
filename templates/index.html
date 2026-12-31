@@ -1000,29 +1000,6 @@
 
     renderBots(); renderCats(); renderCommands(); renderWarnRules();
   </script>
-
-<div id="prot-modal-box" style="max-width:980px;margin:20px auto;padding:16px;background:#0b1220;border:1px solid #1e293b;border-radius:14px;color:#e2e8f0;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-    <strong>🛡️ لوحة الحماية (نيوك البوتات • ريد • سبام • روابط • صور • تخريب)</strong>
-    <button id="prot-save-btn" type="button" style="padding:8px 14px;border:0;border-radius:8px;background:#10b981;color:#041610;font-weight:700;">حفظ</button>
-  </div>
-  <div id="prot-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;"></div>
-</div>
-<script>
-(async()=>{
-  const keys=[["bot_nuke","نيوك البوتات"],["raid","الـ Raid"],["spam","السبام"],["links","الروابط"],["images","الصور"],["anti_grief","التخريب"]];
-  let cfg={};
-  try{const r=await fetch("/api/stats");const d=await r.json();cfg=(d.config&&d.config.protection)||{};}catch(e){}
-  const g=document.getElementById("prot-grid");
-  g.innerHTML=keys.map(([k,t])=>{const x=cfg[k]||{};return `<div style="padding:10px;border:1px solid #334155;border-radius:10px;background:#111827"><div><b>${t}</b> <input type="checkbox" id="pe_${k}" ${x.enabled!==false?"checked":""}></div><select id="pp_${k}" style="margin-top:6px;width:100%"><option value="timeout" ${x.punishment==="timeout"?"selected":""}>timeout</option><option value="kick" ${x.punishment==="kick"?"selected":""}>kick</option><option value="ban" ${x.punishment==="ban"?"selected":""}>ban</option><option value="strip_roles" ${x.punishment==="strip_roles"?"selected":""}>strip_roles</option></select><input id="pd_${k}" value="${x.duration||"10m"}" style="margin-top:6px;width:100%"></div>`;}).join("");
-  document.getElementById("prot-save-btn").onclick=async()=>{
-    const protection={enabled:true};
-    keys.forEach(([k])=>protection[k]={enabled:document.getElementById("pe_"+k).checked,punishment:document.getElementById("pp_"+k).value,duration:document.getElementById("pd_"+k).value||"10m"});
-    const r=await fetch("/api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({protection})});
-    alert(r.ok?"تم الحفظ":"فشل الحفظ");
-  };
-})();
-</script>
 </body>
 </html>
 
