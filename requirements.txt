@@ -7,4 +7,4 @@ python-dotenv
 httpx
 jinja2
 itsdangerous
-
+python-multipart
