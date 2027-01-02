@@ -1,7 +1,8 @@
 import json
 import os
+from pathlib import Path
 import httpx
-from fastapi import FastAPI, Request, HTTPException, Depends
+from fastapi import FastAPI, Request, HTTPException, Depends, Form
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -24,9 +25,14 @@ templates = Jinja2Templates(directory="templates")
 CLIENT_ID = os.getenv("DISCORD_CLIENT_ID", "")
 CLIENT_SECRET = os.getenv("DISCORD_CLIENT_SECRET", "")
 REDIRECT_URI = os.getenv("DISCORD_REDIRECT_URI", "https://my-bots-ctkm.onrender.com/callback")
-TARGET_GUILD_ID = os.getenv("TARGET_GUILD_ID", "")
+TARGET_GUILD_ID = os.getenv("TARGET_GUILD_ID", "").strip()
 BOT_API_KEY = os.getenv("API_KEY", "")
+ADMIN_KEY = os.getenv("ADMIN_KEY", "2027")
+ADMIN_USER_IDS = {
+    x.strip() for x in os.getenv("ADMIN_USER_IDS", "").split(",") if x.strip()
+}
 ADMINISTRATOR = 0x8
+MANAGE_GUILD = 0x20
 
 CONFIG_STORE = {}
 
@@ -36,12 +42,14 @@ def require_admin(request: Request):
     if BOT_API_KEY and api_key == BOT_API_KEY:
         return True
     user = request.session.get("user")
-    if not user or not user.get("is_admin"):
-        raise HTTPException(
-            status_code=403,
-            detail="تحتاج صلاحية Administrator في السيرفر لتعديل الإعدادات",
-        )
-    return True
+    if not user:
+        raise HTTPException(status_code=401, detail="سجّل دخولك أولاً")
+    if user.get("is_admin") or str(user.get("id", "")) in ADMIN_USER_IDS:
+        return True
+    raise HTTPException(
+        status_code=403,
+        detail="تحتاج صلاحية Administrator لتعديل الإعدادات",
+    )
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -49,10 +57,57 @@ async def index(request: Request):
     return templates.TemplateResponse(request=request, name="index.html", context={})
 
 
+@app.get("/admin-login", response_class=HTMLResponse)
+async def admin_login_page(request: Request):
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>تسجيل دخول الأدمن</title>
+      <style>
+        body { background:#0f172a; color:#f8fafc; font-family:sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
+        .card { background:#1e293b; padding:24px; border-radius:14px; width:90%; max-width:360px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+        h2 { margin:0 0 16px; font-size:20px; text-align:center; }
+        input { width:100%; box-sizing:border-box; padding:12px; margin:8px 0 14px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; }
+        button { width:100%; padding:12px; border:0; border-radius:8px; background:#10b981; color:#fff; font-size:16px; font-weight:bold; cursor:pointer; }
+        a { display:block; text-align:center; margin-top:12px; color:#38bdf8; text-decoration:none; font-size:14px; }
+      </style>
+    </head>
+    <body>
+      <form class="card" method="post" action="/admin-login">
+        <h2>🔐 دخول الأدمن</h2>
+        <input type="text" name="username" placeholder="اليوزر (مثال: 8rcp)" required>
+        <input type="password" name="key" placeholder="مفتاح الدخول" required>
+        <button type="submit">دخول كآدمن</button>
+        <a href="/">رجوع للوحة</a>
+      </form>
+    </body>
+    </html>
+    """)
+
+
+@app.post("/admin-login")
+async def admin_login_submit(request: Request, username: str = Form(...), key: str = Form(...)):
+    if key.strip() != ADMIN_KEY:
+        return HTMLResponse(
+            "<h3 style='font-family:sans-serif;text-align:center;margin-top:40px;color:#ef4444;'>❌ المفتاح غير صحيح</h3>"
+            "<p style='text-align:center;'><a href='/admin-login'>رجوع</a></p>",
+            status_code=403,
+        )
+    request.session["user"] = {
+        "id": username.strip(),
+        "username": username.strip(),
+        "is_admin": True,
+    }
+    return RedirectResponse("/", status_code=303)
+
+
 @app.get("/login")
 def login():
     if not CLIENT_ID:
-        raise HTTPException(status_code=500, detail="DISCORD_CLIENT_ID غير مضبوط")
+        return RedirectResponse("/admin-login")
     url = (
         "https://discord.com/api/oauth2/authorize"
         f"?client_id={CLIENT_ID}"
@@ -97,16 +152,21 @@ async def callback(request: Request, code: str):
         user = user_res.json()
         guilds = guilds_res.json()
 
-    is_admin = False
+    user_id = str(user.get("id", ""))
+    is_admin = user_id in ADMIN_USER_IDS
+
     for g in guilds:
-        if str(g.get("id")) == str(TARGET_GUILD_ID):
-            perms = int(g.get("permissions", 0))
-            if g.get("owner") or (perms & ADMINISTRATOR) == ADMINISTRATOR:
-                is_admin = True
-            break
+        gid = str(g.get("id", ""))
+        if TARGET_GUILD_ID and gid != TARGET_GUILD_ID:
+            continue
+        perms = int(g.get("permissions", 0))
+        if g.get("owner") or (perms & ADMINISTRATOR) == ADMINISTRATOR or (perms & MANAGE_GUILD) == MANAGE_GUILD:
+            is_admin = True
+            if TARGET_GUILD_ID:
+                break
 
     request.session["user"] = {
-        "id": str(user.get("id", "")),
+        "id": user_id,
         "username": user.get("username", "user"),
         "is_admin": is_admin,
     }
@@ -118,7 +178,8 @@ def get_me(request: Request):
     user = request.session.get("user")
     if not user:
         return {"logged_in": False, "is_admin": False}
-    return {"logged_in": True, **user}
+    is_admin = bool(user.get("is_admin")) or str(user.get("id", "")) in ADMIN_USER_IDS
+    return {"logged_in": True, **user, "is_admin": is_admin}
 
 
 @app.get("/api/config")
